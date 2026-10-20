@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.12.0 — 2026-10-20
+- **Submissions and contests:**
+  - **Contest notes** (`type: contest`, with optional deadline, opens, recurs, word limits, languages, anonymous, fee, simultaneous, font, spacing, page size). *New contest note…* and *Import contests from a CSV…* (no network).
+  - **Check for a contest** in the export window: length, your name or contact details in an anonymous entry (accents and case ignored), language, layout (one tap applies it) and deadline.
+  - **Export for this contest:** applies the layout, exports, keeps the exact version as a draft and offers to log the submission.
+  - **Submissions page:** upcoming deadlines, pipeline with days waiting, by story, warnings, finished stories not sent anywhere, totals and fees. Calendar file (.ics) and spreadsheet (CSV) export.
+  - **Next deadline in the status bar** and a notice when Obsidian opens (settings).
+  - **Revise tab:** the story's latest submission, with *Compare with the version sent*.
+  - Records are one small file per story in `.authors-toolbox/submissions`; they follow renamed stories and contest notes.
+
+## 1.11.0 — 2026-10-20
+Groundwork for the next features; the only visible changes are for phones and tablets.
+- **Works on every device, and checked that way:** the release bundle is checked for Node-only code (which would break on mobile), loaded in a phone-like environment on every test run, and every screen is drawn at phone, tablet and desktop sizes in Chromium and WebKit on every push.
+- **Phones and tablets:** buttons, tabs, chips and rows are at least 44 px high; the Revision, Writing habits and Export pages adapt to the width of their pane (a narrow tablet pane no longer overflows).
+- **Settings → This device:** shows the device and whether the file picker, the clipboard and the XML reader are available, to copy into a bug report.
+- **Beta builds:** a tag like `1.11.0-beta.1` is published as a pre-release for testers (BRAT) and never becomes "latest".
+- Inside: `main.ts` split into small modules, a shared store for per-note JSON files (drafts use it, and so will submissions), and interface text moved to a string table ready for translation. No change to commands or settings.
+
 ## 1.10.0 — 2026-10-16
 - **Copy for Substack** (command palette, the note's ⋯ menu or the file explorer): a story or poem ready to paste into a Substack post.
   - **Title** and **subtitle** copied separately, for Substack's own fields (from the first heading and the one under it, or the `title` and `subtitle` properties).

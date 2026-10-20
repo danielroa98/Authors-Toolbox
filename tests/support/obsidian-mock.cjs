@@ -34,6 +34,7 @@ H.setAttr = function (k, v) { this.setAttribute(k, v); };
 H.setCssProps = function (o) { for (const [k, v] of Object.entries(o)) this.style.setProperty(k, v); };
 H.appendText = function (t) { this.appendChild(document.createTextNode(t)); };
 global.createEl = (tag, o) => applyOpts(document.createElement(tag), o);
+global.createDiv = (o) => global.createEl("div", o);
 
 const { EditorView } = require("@codemirror/view");
 const { EditorState } = require("@codemirror/state");
@@ -60,7 +61,7 @@ class ItemView {
 class Modal { constructor(app) { this.app = app; this.titleEl = document.createElement("div"); this.modalEl = document.createElement("div"); this.contentEl = document.createElement("div"); } open() { Modal.last = this; this.onOpen(); } close() { this.onClose && this.onClose(); } }
 class MenuItem { constructor() { this.t = ""; } setTitle(t) { this.t = t; return this; } setIcon() { return this; } setSection() { return this; } setDisabled(d) { this.d = d; return this; } onClick(f) { this.f = f; return this; } }
 class Menu { constructor() { this.items = []; Menu.last = this; } addItem(cb) { const i = new MenuItem(); cb(i); this.items.push(i); return this; } addSeparator() { return this; } showAtMouseEvent() {} showAtPosition() {} }
-class Setting { constructor() { const p = new Proxy(this, { get: (t, k) => (k in t ? t[k] : (...a) => { for (const x of a) if (typeof x === "function") try { x(p.ctl); } catch (e) {} return p; }) }); this.ctl = new Proxy({}, { get: (t, k) => (k === "inputEl" ? { type: "" } : () => this.ctl) }); return p; } }
+class Setting { constructor() { this.settingEl = document.createElement("div"); this.controlEl = document.createElement("div"); this.infoEl = document.createElement("div"); const p = new Proxy(this, { get: (t, k) => (k in t ? t[k] : (...a) => { for (const x of a) if (typeof x === "function") try { x(p.ctl); } catch (e) {} return p; }) }); this.ctl = new Proxy({}, { get: (t, k) => (k === "inputEl" ? { type: "" } : () => this.ctl) }); return p; } }
 class PluginSettingTab { constructor(app) { this.app = app; this.containerEl = document.createElement("div"); } }
 
 class TAbstractFile { constructor(path, parent) { this.path = path; this.name = path.split("/").pop(); this.parent = parent || null; } }
@@ -105,6 +106,15 @@ function parseFM(text) {
   return o;
 }
 
+/** The platform flags the plugin reads. `setPlatform` switches them the way Obsidian reports each kind of device. */
+const Platform = { isMobile: false, isPhone: false, isTablet: false, isDesktop: true, isDesktopApp: true, isMobileApp: false, isIosApp: false, isAndroidApp: false, isMacOS: false, isWin: false, isLinux: true };
+const PLATFORMS = {
+  desktop: { isMobile: false, isPhone: false, isTablet: false, isDesktop: true, isDesktopApp: true, isMobileApp: false, isIosApp: false, isAndroidApp: false, isMacOS: false, isWin: false, isLinux: true },
+  tablet: { isMobile: true, isPhone: false, isTablet: true, isDesktop: false, isDesktopApp: false, isMobileApp: true, isIosApp: true, isAndroidApp: false, isMacOS: false, isWin: false, isLinux: false },
+  phone: { isMobile: true, isPhone: true, isTablet: false, isDesktop: false, isDesktopApp: false, isMobileApp: true, isIosApp: true, isAndroidApp: false, isMacOS: false, isWin: false, isLinux: false },
+};
+function setPlatform(kind) { Object.assign(Platform, PLATFORMS[kind]); }
+
 function makeApp() {
   const app = { extensions: null };
   const leaves = [];
@@ -119,7 +129,8 @@ function makeApp() {
   app.metadataCache = {
     on() {},
     getFirstLinkpathDest: () => null,
-    getFileCache: () => ({ frontmatter: app.activeView ? parseFM(app.activeView.editor.getValue()) : {} }),
+    // a note stored in the mock vault answers with its own properties; otherwise the open note's
+    getFileCache: (f) => (f && f.path && typeof app.files[f.path] === "string" && /\.md$/.test(f.path) ? { frontmatter: parseFM(app.files[f.path]) } : { frontmatter: app.activeView ? parseFM(app.activeView.editor.getValue()) : {} }),
   };
   app.fileManager = {
     processFrontMatter: async (file, fn) => {
@@ -133,8 +144,8 @@ function makeApp() {
   };
   const files = {};
   app.files = files;
-  app.vault = { on() {}, getFiles: () => [], read: async (f) => files[f.path],
-    getAbstractFileByPath: (p) => (p in files ? { path: p } : null), process: async (f, fn) => { files[f.path] = fn(files[f.path]); },
+  app.vault = { on() {}, getFiles: () => [], getMarkdownFiles: () => Object.keys(files).filter((k) => /\.md$/.test(k) && typeof files[k] === "string").map((k) => file(k)), read: async (f) => files[f.path],
+    getAbstractFileByPath: (p) => (p in files ? (/\.[a-z0-9]+$/i.test(p) ? file(p) : { path: p }) : (Object.keys(files).some((k) => k.startsWith(p + "/")) ? { path: p } : null)), process: async (f, fn) => { files[f.path] = fn(files[f.path]); },
     modify: async (f, t) => { files[f.path] = t; },
     createBinary: async (p, b) => { files[p] = new Uint8Array(b); return { path: p }; },
     modifyBinary: async (f, b) => { files[f.path] = new Uint8Array(b); },
@@ -144,6 +155,11 @@ function makeApp() {
       write: async (p, t) => { files[p] = t; },
       mkdir: async (p) => { files[p + "/.keep"] = ""; },
       remove: async (p) => { delete files[p]; },
+      rename: async (a, b) => { files[b] = files[a]; delete files[a]; },
+      list: async (dir) => ({
+        files: Object.keys(files).filter((k) => k.startsWith(dir + "/") && !k.slice(dir.length + 1).includes("/") && !k.endsWith("/.keep")),
+        folders: [],
+      }),
     },
     createFolder: async (p) => { files[p + "/.keep"] = ""; },
     create: async (p, t) => { files[p] = t; return { path: p, basename: p.split("/").pop().replace(/\.md$/, ""), parent: { path: p.slice(0, p.lastIndexOf("/")) } }; } };
@@ -172,7 +188,7 @@ async function requestUrl(req) {
 }
 
 module.exports = {
-  obsidian: { Plugin, Modal, Setting, PluginSettingTab, Notice, editorLivePreviewField: undefined, ItemView, MarkdownView, Menu, Platform: { isMobile: false, isPhone: false },
+  obsidian: { Plugin, Modal, Setting, PluginSettingTab, Notice, editorLivePreviewField: undefined, ItemView, MarkdownView, Menu, Platform,
     requestUrl, TFolder, TAbstractFile, EditorSuggest: class { constructor(app) { this.app = app; } }, TFile, normalizePath: (p) => p.replace(/\/+/g, "/").replace(/^\/|\/$/g, ""), setIcon: (el, n) => { el.setAttribute("data-icon", n); }, debounce: (f) => { const d = (...a) => f(...a); d.cancel = () => {}; return d; }, Component },
-  makeApp, log, Menu, Modal, setLtMode: (m) => (ltMode = m), MarkdownView, file, teardown,
+  makeApp, log, Platform, setPlatform, Menu, Modal, setLtMode: (m) => (ltMode = m), MarkdownView, file, teardown,
 };

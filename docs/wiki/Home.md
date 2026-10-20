@@ -18,6 +18,7 @@ It runs on **macOS, Windows, Linux, iPhone and iPad** (Obsidian 1.7.2 or later).
 | 📄 | [Manuscript export](Manuscript-export) | Word, PDF, EPUB and plain text in standard manuscript or anonymous contest format, with a live page preview and whole-project export. |
 | 📮 | [Copy for Substack](Substack) | A story or poem ready to paste into a Substack post: title and subtitle apart, formatting and verse lines kept. |
 | 🔥 | [Writing habits](Writing-habits) | Words per day, goals, streaks, sprints, and where your words go by genre, form and project. |
+| 📬 | [Submissions and contests](Submissions) | Contest notes, checks for length, anonymity, language and layout, export for a contest, a record of what was sent where, deadlines in the status bar and a calendar file. |
 | 🔁 | [Revision mode](Revision-mode) | Drafts of a note, comparisons word by word and chapter by chapter, restoring text, revision goals, marks in the editor and Word files with tracked changes. |
 
 ## Start here

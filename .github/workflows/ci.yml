@@ -21,3 +21,26 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+
+  layout:
+    # Draws every screen at phone, tablet and desktop sizes in Chromium and WebKit (Safari's engine)
+    # and fails when something overflows or a tap target is smaller than 44 px.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22.x"
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium webkit
+      - name: Build the screenshot studio
+        working-directory: tools/screenshots
+        run: npm ci && node build.mjs
+      - name: Check layouts
+        working-directory: tools/screenshots
+        run: python3 check_layout.py --engines chromium,webkit

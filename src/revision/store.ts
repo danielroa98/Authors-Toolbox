@@ -1,5 +1,5 @@
-import { normalizePath } from "obsidian";
 import type { DataAdapter } from "obsidian";
+import { SidecarStore, hash, sidecarFileName } from "../storage/sidecar";
 
 /* ======================================================================
    DRAFTS — copies of a note kept for revision.
@@ -37,19 +37,10 @@ export interface DraftFile {
   goal?: RevisionGoal;
 }
 
-/** FNV-1a hash of a string, as 8 hex digits. */
-export function hash(s: string): string {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-  return (h >>> 0).toString(16).padStart(8, "0");
-}
+export { hash };
 
 /** File name for a note's drafts: a readable part plus a hash of the full path. */
-export function draftFileName(path: string): string {
-  const base = (path.split("/").pop() ?? path).replace(/\.md$/i, "");
-  const slug = base.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40).toLowerCase();
-  return `${slug || "note"}-${hash(path)}.json`;
-}
+export const draftFileName = sidecarFileName;
 
 const DAY = 86400000;
 
@@ -61,47 +52,23 @@ export function draftWhen(d: Draft | number, withTime = true): string {
 }
 
 export class DraftStore {
-  private readonly cache = new Map<string, DraftFile>();
+  private readonly files: SidecarStore<DraftFile>;
 
-  constructor(private readonly adapter: DataAdapter, private readonly folder: () => string) {}
-
-  private dir(): string { return normalizePath(this.folder().trim() || ".authors-toolbox/drafts"); }
-  private fileOf(path: string): string { return `${this.dir()}/${draftFileName(path)}`; }
-
-  async load(path: string): Promise<DraftFile> {
-    const hit = this.cache.get(path);
-    if (hit) return hit;
-    const f = this.fileOf(path);
-    let df: DraftFile = { version: 1, path, drafts: [] };
-    try {
-      if (await this.adapter.exists(f)) {
-        const parsed = JSON.parse(await this.adapter.read(f)) as Partial<DraftFile>;
-        if (parsed && Array.isArray(parsed.drafts)) df = { version: 1, path, drafts: parsed.drafts, goal: parsed.goal };
-      }
-    } catch (e) {
-      console.error("Authors Toolbox: could not read drafts of", path, e);
-    }
-    df.drafts.sort((x, y) => x.created - y.created);
-    this.cache.set(path, df);
-    return df;
+  constructor(adapter: DataAdapter, folder: () => string) {
+    this.files = new SidecarStore<DraftFile>({
+      adapter, folder, defaultFolder: ".authors-toolbox/drafts", version: 1,
+      empty: (path) => ({ version: 1, path, drafts: [] }),
+      normalize: (raw, path) => {
+        if (!Array.isArray(raw.drafts)) return null;
+        const drafts = (raw.drafts as Draft[]).slice().sort((x, y) => x.created - y.created);
+        return { version: 1, path, drafts, goal: raw.goal as RevisionGoal | undefined };
+      },
+      isEmpty: (df) => !df.drafts.length && !df.goal,
+    });
   }
 
-  async save(df: DraftFile): Promise<void> {
-    const dir = this.dir();
-    // create each missing level (the adapter needs the parent folders)
-    let acc = "";
-    for (const part of dir.split("/")) {
-      acc = acc ? `${acc}/${part}` : part;
-      if (!(await this.adapter.exists(acc))) await this.adapter.mkdir(acc);
-    }
-    const f = this.fileOf(df.path);
-    if (!df.drafts.length && !df.goal) {
-      if (await this.adapter.exists(f)) await this.adapter.remove(f);
-    } else {
-      await this.adapter.write(f, JSON.stringify(df));
-    }
-    this.cache.set(df.path, df);
-  }
+  load(path: string): Promise<DraftFile> { return this.files.load(path); }
+  save(df: DraftFile): Promise<void> { return this.files.save(df); }
 
   async list(path: string): Promise<Draft[]> { return (await this.load(path)).drafts; }
 
@@ -155,17 +122,8 @@ export class DraftStore {
   }
 
   /** A renamed note keeps its drafts. */
-  async rename(from: string, to: string): Promise<void> {
-    const src = this.fileOf(from);
-    const cached = this.cache.get(from);
-    if (!cached && !(await this.adapter.exists(src))) return;
-    const df = await this.load(from);
-    this.cache.delete(from);
-    df.path = to;
-    await this.save(df);
-    if (await this.adapter.exists(src)) await this.adapter.remove(src);
-  }
+  rename(from: string, to: string): Promise<void> { return this.files.rename(from, to); }
 
   /** Forget cached files (after the folder setting changes). */
-  clear(): void { this.cache.clear(); }
+  clear(): void { this.files.clear(); }
 }

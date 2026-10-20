@@ -14,6 +14,7 @@
 - [Copy for Substack](Substack)
 - [Writing habits](Writing-habits)
 - [Revision mode](Revision-mode)
+- [Submissions and contests](Submissions)
 
 **Reference**
 - [Commands](Commands)

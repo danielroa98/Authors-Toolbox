@@ -1,0 +1,163 @@
+{
+ "hero": {
+  "scene": "hero"
+ },
+ "stats": {
+  "scene": "stats",
+  "clip": ".sidebar"
+ },
+ "outline": {
+  "scene": "outline"
+ },
+ "style": {
+  "scene": "style"
+ },
+ "check": {
+  "scene": "check"
+ },
+ "alignment-menu": {
+  "scene": "menu",
+  "body": "no-sidebar",
+  "w": 1100,
+  "h": 760
+ },
+ "insert-image": {
+  "scene": "image",
+  "clip": ".modal"
+ },
+ "raya": {
+  "scene": "raya",
+  "w": 1300,
+  "h": 760
+ },
+ "script": {
+  "scene": "script"
+ },
+ "script-scenes": {
+  "scene": "scenes",
+  "clip": ".sidebar"
+ },
+ "script-cast": {
+  "scene": "cast",
+  "clip": ".sidebar"
+ },
+ "script-notes": {
+  "scene": "notes",
+  "clip": ".sidebar"
+ },
+ "poem": {
+  "scene": "poem",
+  "w": 1300,
+  "h": 820
+ },
+ "sonnet": {
+  "scene": "sonnet",
+  "clip": ".sidebar",
+  "h": 1000
+ },
+ "export": {
+  "scene": "export",
+  "clip": ".modal",
+  "h": 1000
+ },
+ "export-contest": {
+  "scene": "contest",
+  "clip": ".modal",
+  "h": 1000
+ },
+ "export-project": {
+  "scene": "project",
+  "clip": ".modal",
+  "h": 1000
+ },
+ "habits": {
+  "scene": "habits",
+  "body": "no-sidebar tall",
+  "w": 1200,
+  "h": 1000,
+  "full": true
+ },
+ "sprint-start": {
+  "scene": "sprint",
+  "clip": ".modal"
+ },
+ "sprint-running": {
+  "scene": "sprinting",
+  "w": 1440,
+  "h": 620
+ },
+ "genre": {
+  "scene": "genre",
+  "clip": ".modal"
+ },
+ "revise-tab": {
+  "scene": "revise"
+ },
+ "revision": {
+  "scene": "revision",
+  "body": "no-sidebar tall",
+  "w": 1200,
+  "h": 1000,
+  "full": true
+ },
+ "draft-modal": {
+  "scene": "draftmodal",
+  "clip": ".modal"
+ },
+ "settings": {
+  "scene": "settings",
+  "body": "no-sidebar tall",
+  "w": 1100,
+  "h": 1000,
+  "full": true
+ },
+ "phone-panel": {
+  "scene": "stats",
+  "body": "phone is-phone is-mobile",
+  "w": 390,
+  "h": 844,
+  "scale": 2
+ },
+ "phone-revision": {
+  "scene": "revision",
+  "body": "phone-main is-phone is-mobile tall",
+  "w": 390,
+  "h": 844,
+  "scale": 2,
+  "full": true
+ },
+ "check-menu": {
+  "scene": "checkmenu",
+  "body": "no-sidebar",
+  "w": 1100,
+  "h": 760
+ },
+ "submissions": {
+  "scene": "submissions",
+  "body": "no-sidebar tall",
+  "w": 1200,
+  "h": 1000,
+  "full": true
+ },
+ "submission-modal": {
+  "scene": "submitmodal",
+  "clip": ".modal"
+ },
+ "contest-export": {
+  "scene": "contestexport",
+  "w": 1440,
+  "h": 1000
+ },
+ "import-csv": {
+  "scene": "csvmodal",
+  "clip": ".modal"
+ },
+ "phone-submissions": {
+  "scene": "submissions",
+  "body": "phone-main is-phone is-mobile tall",
+  "w": 390,
+  "h": 844,
+  "scale": 2,
+  "full": true
+ }
+}

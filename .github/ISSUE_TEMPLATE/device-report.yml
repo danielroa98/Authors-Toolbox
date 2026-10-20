@@ -1,0 +1,26 @@
+name: Device report
+description: Something looks or works wrong on a phone, a tablet or another device
+labels: [device]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device and system
+      description: Copy the "Device" line from Settings → Authors Toolbox → This device (for example "iOS, phone").
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes:
+      label: Obsidian and plugin versions
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you tap, what did you expect, what did you see? A screenshot helps a lot.
+    validations: { required: true }
+  - type: textarea
+    id: caps
+    attributes:
+      label: This device (paste the whole block)
+      description: The File picker, Clipboard and XML reader lines from the same settings page.

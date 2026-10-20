@@ -10,3 +10,9 @@ tests/.build/
 .*.tgz
 
 docs/IMPLEMENTATION_PLAN.md
+
+# screenshot studio output
+tools/screenshots/node_modules/
+tools/screenshots/out/
+tools/screenshots/layout/
+tools/screenshots/shots/

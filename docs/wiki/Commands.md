@@ -53,6 +53,17 @@ Every command is in the command palette (Ctrl/Cmd + P) under **Authors Toolbox**
 | Stop the writing sprint | *Stop* in the writing panel | Only while a sprint runs. |
 | Set genre of this note… | dashboard | |
 
+## Submissions
+
+| Command | Also in | Notes |
+|---|---|---|
+| Open submissions | ribbon (paper plane), status bar | See [Submissions and contests](Submissions). |
+| New contest note… | Submissions page | |
+| Import contests from a CSV… | Submissions page | |
+| Add a submission for this note… | Submissions page | |
+| Export for a contest… | | Choose a contest, then the export window opens with its checks. |
+| Export contest deadlines as a calendar file | Submissions page | |
+
 ## Revision
 
 | Command | Also in | Notes |

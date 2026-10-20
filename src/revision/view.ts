@@ -6,6 +6,7 @@ import { compareTexts } from "./diff";
 import { goalProgress } from "./modals";
 import { draftWhen } from "./store";
 import type { Draft, DraftFile } from "./store";
+import { watchWidth } from "../view/helpers";
 import type AuthorsToolbox from "../main";
 
 /* ======================================================================
@@ -37,6 +38,7 @@ export class RevisionView extends ItemView {
   private df: DraftFile | null = null;
   private current: string | null = null;
   private cmp: Comparison | null = null;
+  private stopWatching: (() => void) | null = null;
   private styles: [Analysis, Analysis] | null = null;
 
   constructor(leaf: WorkspaceLeaf, private readonly plugin: AuthorsToolbox) { super(leaf); }
@@ -57,10 +59,11 @@ export class RevisionView extends ItemView {
 
   async onOpen(): Promise<void> {
     this.contentEl.addClass("at-rev");
+    this.stopWatching = watchWidth(this.contentEl);
     this.render();
   }
 
-  async onClose(): Promise<void> { this.contentEl.empty(); await Promise.resolve(); }
+  async onClose(): Promise<void> { this.stopWatching?.(); this.stopWatching = null; this.contentEl.empty(); await Promise.resolve(); }
 
   private get rev() { return this.plugin.revision; }
 

@@ -1,0 +1,10 @@
+{
+  "name": "authors-toolbox-screenshots",
+  "private": true,
+  "description": "Renders the plugin in a browser stand-in for Obsidian: wiki screenshots and device layout checks. Not part of the plugin.",
+  "dependencies": {
+    "@codemirror/lang-markdown": "^6.5.2",
+    "@codemirror/language": "^6.13.1",
+    "lucide-static": "^0.460.0"
+  }
+}

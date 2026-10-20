@@ -29,3 +29,22 @@ export function fmtMin(words: number, wpm: number): string {
   return Math.floor(m / 60) + " h " + Math.round(m % 60) + " min";
 }
 export function todayKey(): string { const d = new Date(); const p = (n: number) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+
+/** A front-matter value as text ("a, b" for lists). */
+export function fmText(v: unknown): string {
+  if (Array.isArray(v)) return (v as unknown[]).map(fmText).join(", ");
+  return typeof v === "string" ? v : typeof v === "number" || typeof v === "boolean" ? String(v) : "";
+}
+
+/**
+ * Marks `el` with `at-narrow` while it is narrower than `limit` px, so a view adapts to the room it has
+ * (a phone, a narrow pane on a tablet, a small window) instead of to the kind of device. Returns a stop function.
+ */
+export function watchWidth(el: HTMLElement, limit = 560): () => void {
+  if (typeof ResizeObserver === "undefined") return () => { /* no observer here: keep the wide layout */ };
+  const ro = new ResizeObserver((entries) => {
+    for (const e of entries) el.toggleClass("at-narrow", e.contentRect.width > 0 && e.contentRect.width < limit);
+  });
+  ro.observe(el);
+  return () => ro.disconnect();
+}

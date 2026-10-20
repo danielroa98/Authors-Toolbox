@@ -1,3 +1,4 @@
+import { watchWidth } from "../view/helpers";
 import { Modal, Notice, Platform, Setting, TFile, TFolder, normalizePath } from "obsidian";
 import type { App } from "obsidian";
 import type { ExportPreset, ToolboxPrefs } from "../constants";
@@ -10,6 +11,10 @@ import type { ExportOptions, Manuscript, SceneBreak } from "../export/manuscript
 import { buildPdf } from "../export/pdf";
 import { buildText } from "../export/text";
 import { TextPrompt } from "./prompts";
+import { ConfirmModal } from "../revision/modals";
+import { contestFileName, preflight } from "../submissions/model";
+import type { Contest, LayoutFix, PreflightRow } from "../submissions/model";
+import { todayKey } from "../view/helpers";
 
 /* ======================================================================
    EXPORT MANUSCRIPT — options on one side, a live page preview on the other.
@@ -19,6 +24,10 @@ import { TextPrompt } from "./prompts";
 export interface ExportHost {
   prefs: ToolboxPrefs;
   saveSettings(): Promise<void>;
+  /** Contest notes, for the "Check for" list. */
+  contests?(): Contest[];
+  /** Called after an export made for a contest (keeps a draft, offers to log the submission). */
+  afterContestExport?(info: { contest: Contest; path?: string; files: string[]; words: number }): Promise<void>;
 }
 
 /** What is being exported: one note, or a compiled project. */
@@ -32,12 +41,18 @@ export interface ExportTarget {
   pseudonym?: string;
   /** Short description for the summary line ("3 stories"). */
   note?: string;
+  /** Path of the note, and its whole text (properties included), for contest checks and drafts. */
+  path?: string;
+  raw?: string;
+  /** Path of a contest note to check against from the start. */
+  contest?: string;
 }
 
 const FORMATS: [string, string][] = [["docx", "Word"], ["pdf", "PDF"], ["epub", "EPUB"], ["txt", "Plain text"]];
 const MAX_PREVIEW_PAGES = 40;
 
 export class ExportManuscriptModal extends Modal {
+  private stopWatching: (() => void) | null = null;
   private previewEl!: HTMLElement;
   private summaryEl!: HTMLElement;
   private nameRow!: Setting;
@@ -45,10 +60,14 @@ export class ExportManuscriptModal extends Modal {
   private pseudonymRow!: Setting;
   private pseudonym: string;
   private renderTimer = 0;
+  private contest: Contest | null = null;
+  private checksEl!: HTMLElement;
+  private contestBtn!: Setting;
 
   constructor(app: App, private host: ExportHost, private target: ExportTarget) {
     super(app);
     this.pseudonym = target.pseudonym?.trim() || host.prefs.exportPseudonym;
+    if (target.contest) this.contest = host.contests?.().find((c) => c.path === target.contest) ?? null;
   }
 
   private options(): ExportOptions {
@@ -68,10 +87,12 @@ export class ExportManuscriptModal extends Modal {
   onOpen(): void {
     this.modalEl.addClass("at-export-modal");
     this.titleEl.setText(this.target.note ? "Export project" : "Export manuscript");
+    this.stopWatching = watchWidth(this.contentEl);
     this.build();
   }
 
   onClose(): void {
+    this.stopWatching?.(); this.stopWatching = null;
     window.clearTimeout(this.renderTimer);
     this.contentEl.empty();
   }
@@ -96,6 +117,17 @@ export class ExportManuscriptModal extends Modal {
       presetRow.addExtraButton((b) => b.setIcon("trash").setTooltip("Delete a preset").onClick(() => this.deletePreset()));
     } else presetRow.setDesc("Save the current options under a name, for example one per contest.");
     presetRow.addExtraButton((b) => b.setIcon("save").setTooltip("Save these options as a preset").onClick(() => this.savePreset()));
+
+    const contests = this.host.contests?.() ?? [];
+    if (contests.length && this.target.path) {
+      new Setting(left).setName("Check for a contest").setDesc("Compares this story with a contest note: length, anonymity, language, layout and deadline.").addDropdown((d) => {
+        d.addOption("", "None");
+        for (const c of contests) d.addOption(c.path, c.name);
+        d.setValue(this.contest?.path ?? "");
+        d.onChange((v) => { this.contest = contests.find((c) => c.path === v) ?? null; this.renderChecks(); });
+      });
+      this.checksEl = left.createDiv({ cls: "at-pf" });
+    } else this.checksEl = createDiv({ cls: "at-pf" });
 
     new Setting(left).setName("Layout").addDropdown((d) => d
       .addOptions({ manuscript: "Standard manuscript", contest: "Contest (anonymous)" })
@@ -140,6 +172,8 @@ export class ExportManuscriptModal extends Modal {
       };
     }
     new Setting(left).addButton((b) => b.setButtonText("Export").setCta().onClick(() => { void this.export(); }));
+    this.contestBtn = new Setting(left).setDesc("Applies the contest's layout, exports, keeps this version as a draft and offers to log the submission.")
+      .addButton((b) => b.setButtonText("Export for this contest").setCta().onClick(() => { void this.exportForContest(); }));
 
     this.summaryEl = right.createDiv({ cls: "at-export-summary" });
     this.previewEl = right.createDiv({ cls: "at-export-pages" });
@@ -198,6 +232,55 @@ export class ExportManuscriptModal extends Modal {
     this.nameRow.settingEl.toggleClass("at-hidden", contest);
     this.contactRow.settingEl.toggleClass("at-hidden", contest);
     this.pseudonymRow.settingEl.toggleClass("at-hidden", !contest);
+    this.renderChecks();
+  }
+
+  /* ---------- checks for a contest ---------- */
+
+  private rows(): PreflightRow[] {
+    const c = this.contest;
+    if (!c) return [];
+    const o = this.options();
+    const s = this.host.prefs;
+    const printed = buildText(this.target.ms, { ...o, layout: "contest" });
+    const props = /^---\r?\n([\s\S]*?)\r?\n---/.exec(this.target.raw ?? "")?.[1] ?? "";
+    const identities = [s.authorName, ...s.exportContact.split(/\n/)].map((x) => x.trim()).filter((x) => x.length >= 3);
+    return preflight(c, { words: this.target.ms.words, lang: o.lang, text: printed, props, identities, layout: o.layout, font: o.font, spacing: o.spacing, page: o.page, today: todayKey() });
+  }
+
+  private renderChecks(): void {
+    this.checksEl.empty();
+    this.contestBtn.settingEl.toggleClass("at-hidden", !this.contest);
+    if (!this.contest) return;
+    for (const r of this.rows()) {
+      const row = this.checksEl.createDiv({ cls: `at-pf-row is-${r.level}` });
+      row.createSpan({ cls: "at-pf-icon", text: r.level === "pass" ? "✓" : r.level === "warn" ? "!" : "✕", attr: { "aria-label": r.level } });
+      row.createSpan({ cls: "at-pf-text", text: r.text });
+      const fix = r.fix;
+      if (fix) row.createEl("button", { cls: "at-ghost", text: "Apply" }).onclick = () => { this.applyFix(fix); this.build(); };
+    }
+  }
+
+  private applyFix(fix: LayoutFix): void {
+    const s = this.host.prefs;
+    if (fix.layout) s.exportLayout = fix.layout;
+    if (fix.font) s.exportFont = fix.font;
+    if (fix.spacing) s.exportSpacing = String(fix.spacing);
+    if (fix.page) s.exportPage = fix.page;
+    void this.host.saveSettings();
+  }
+
+  private async exportForContest(): Promise<void> {
+    const c = this.contest;
+    if (!c) return;
+    const fix: LayoutFix = {};
+    for (const r of this.rows()) Object.assign(fix, r.fix);
+    if (c.anonymous === true) fix.layout = "contest";
+    this.applyFix(fix);
+    this.build();
+    const bad = this.rows().filter((r) => r.level === "fail");
+    if (!bad.length) { await this.export(c); return; }
+    new ConfirmModal(this.app, { title: "Some checks fail", text: `${bad.map((r) => r.text).join(" ")} Export anyway?`, action: "Export anyway", warning: true, onYes: () => { void this.export(c); } }).open();
   }
 
   private schedulePreview(): void {
@@ -218,7 +301,7 @@ export class ExportManuscriptModal extends Modal {
 
   /* ---------- export ---------- */
 
-  private async export(): Promise<void> {
+  private async export(forContest?: Contest): Promise<void> {
     const o = this.options();
     const fmts = this.formats();
     if (!fmts.size) { new Notice("Choose at least one format."); return; }
@@ -226,7 +309,7 @@ export class ExportManuscriptModal extends Modal {
     const t = this.target;
     const dir = t.folder && t.folder !== "/" ? t.folder + "/" : "";
     const folder = normalizePath(`${dir}Exports`);
-    const base = t.baseName + (o.layout === "contest" ? ` (${o.lang === "es" ? "concurso" : "contest"})` : "");
+    const base = forContest ? `${t.baseName} - ${contestFileName(forContest.name)}` : t.baseName + (o.layout === "contest" ? ` (${o.lang === "es" ? "concurso" : "contest"})` : "");
     const written: string[] = [];
     try {
       if (!(this.app.vault.getAbstractFileByPath(folder) instanceof TFolder)) await this.app.vault.createFolder(folder);
@@ -249,6 +332,7 @@ export class ExportManuscriptModal extends Modal {
     }
     this.close();
     new Notice(`Exported to ${written.join(", ")}.`, 8000);
+    if (forContest) { await this.host.afterContestExport?.({ contest: forContest, path: t.path, files: written, words: t.ms.words }); return; }
     // open the PDF in Obsidian so it can be checked or shared right away
     const pdf = written.find((p) => p.endsWith(".pdf"));
     const f = pdf ? this.app.vault.getAbstractFileByPath(pdf) : null;

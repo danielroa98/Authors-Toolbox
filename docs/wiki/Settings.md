@@ -50,6 +50,13 @@ All options are in **Settings → Authors Toolbox**. On Obsidian 1.13 and later 
 | **Keep automatic drafts for (days)** | 30 | Named drafts are kept until you delete them. |
 | **Drafts folder** | `.authors-toolbox/drafts` | Where drafts are stored in your vault, one file per note. Folders starting with a dot are hidden from Obsidian (search, graph, Dataview) but sync with the vault. |
 
+## Submissions
+
+- **Contests folder:** where new contest notes go (default `Contests`). Existing contest notes are found anywhere.
+- **Announce deadlines (days ahead):** a notice when Obsidian opens, once a day; 0 turns it off.
+- **Next deadline in the status bar.**
+- **Submissions folder:** where records are stored (default `.authors-toolbox/submissions`).
+
 ## Manuscript export
 
 | Setting | Default | What it does |
@@ -84,6 +91,10 @@ All options are in **Settings → Authors Toolbox**. On Obsidian 1.13 and later 
 | **Picky mode** | Off | Extra style and punctuation suggestions. |
 | **Personal dictionary** | — | One word per line (character names, places, invented words). These are never flagged as misspelled. |
 | **Turned-off rules** | `WHITESPACE_RULE` | Rule IDs from the grammar service, comma-separated. |
+## This device
+
+At the bottom of the settings: the device (for example "iOS, phone") and whether the **file picker**, the **clipboard** and the **XML reader** are available. Features that need one explain themselves when it is missing. Copy these lines into a bug report.
+
 ## Settings kept elsewhere
 
 Some choices are saved from where you make them rather than in this tab:

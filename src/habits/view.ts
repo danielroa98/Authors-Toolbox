@@ -4,6 +4,7 @@ import { proseMap, words } from "../text/analysis";
 import { NO_GENRE, formOf, genresOf, projectsOf } from "./genres";
 import { addDays, dayKey, series, streaks, totals, wordsByGroup } from "./log";
 import { fmtClock, sprintWords } from "./sprint";
+import { watchWidth } from "../view/helpers";
 import type AuthorsToolbox from "../main";
 
 /* ======================================================================
@@ -23,6 +24,7 @@ const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 export class HabitsView extends ItemView {
   private works: Work[] | null = null;
   private loading = false;
+  private stopWatching: (() => void) | null = null;
 
   constructor(leaf: WorkspaceLeaf, private plugin: AuthorsToolbox) { super(leaf); }
   getViewType(): string { return VIEW_HABITS; }
@@ -31,10 +33,11 @@ export class HabitsView extends ItemView {
 
   async onOpen(): Promise<void> {
     this.contentEl.addClass("at-habits");
+    this.stopWatching = watchWidth(this.contentEl);
     this.render();
     await this.loadWorks();
   }
-  async onClose(): Promise<void> { this.contentEl.empty(); await Promise.resolve(); }
+  async onClose(): Promise<void> { this.stopWatching?.(); this.stopWatching = null; this.contentEl.empty(); await Promise.resolve(); }
 
   /** Read the works in the writing folders (counts and properties). */
   async loadWorks(): Promise<void> {

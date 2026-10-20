@@ -5,6 +5,7 @@ import type { ToolboxPrefs } from "./constants";
 import { SCRIPTS_FOLDER_DEFAULT } from "./screenplay/editor";
 import { DEFAULT_CRUTCH } from "./text/analysis";
 import { LANGS } from "./view/helpers";
+import { capabilityLines } from "./capabilities";
 
 /** What the settings tab needs from the plugin. */
 export interface SettingsPlugin {
@@ -87,6 +88,15 @@ const GROUPS: Group[] = [
     ],
   },
   {
+    heading: "Submissions",
+    fields: [
+      { key: "contestsFolder", kind: "folder", name: "Contests folder", desc: "Where “New contest note” puts notes. Contest notes are found anywhere in the vault (type: contest); this only says where new ones go. Empty: a folder called Contests." },
+      { key: "noticeDays", kind: "number", name: "Announce deadlines (days ahead)", desc: "When Obsidian opens, a notice lists deadlines within this many days, once a day. 0 turns it off.", allowZero: true, fallback: 14 },
+      { key: "showNextDeadline", kind: "toggle", name: "Next deadline in the status bar" },
+      { key: "submissionsFolder", kind: "text", name: "Submissions folder", desc: "Where records of what you sent are stored, one file per story. Folders starting with a dot are hidden from Obsidian but sync with the vault.", fallback: DEFAULTS.submissionsFolder },
+    ],
+  },
+  {
     heading: "Manuscript export",
     fields: [
       { key: "exportLayout", kind: "dropdown", name: "Default layout", desc: "Standard manuscript shows your name, contact details and word count. The contest layout is anonymous: only the title and your pseudonym.", options: { manuscript: "Standard manuscript", contest: "Contest (anonymous)" } },
@@ -163,11 +173,17 @@ export class ToolboxSettings extends PluginSettingTab {
   /* ---------- Obsidian 1.13+: declarative, searchable settings ---------- */
 
   getSettingDefinitions(): SettingDefinitionItem[] {
-    return GROUPS.map((g): SettingDefinitionGroup => ({
+    const groups = GROUPS.map((g): SettingDefinitionGroup => ({
       type: "group",
       heading: g.heading,
       items: g.fields.map((f) => this.definition(f)),
     }));
+    const device: SettingDefinitionGroup = {
+      type: "group",
+      heading: "This device",
+      items: [{ name: "What this device can do", desc: capabilityLines().join(" · "), render: () => { /* information only */ } }],
+    };
+    return [...groups, device];
   }
 
   private definition(f: Field): SettingGroupItem {
@@ -206,6 +222,8 @@ export class ToolboxSettings extends PluginSettingTab {
         this.addControl(s, f);
       }
     }
+    new Setting(containerEl).setName("This device").setHeading();
+    new Setting(containerEl).setName("What this device can do").setDesc(capabilityLines().join(" · "));
   }
 
   /** Classic control for one field (also renders the password field in the declarative layout). */

@@ -19,7 +19,12 @@ To try a build, copy or symlink the repository folder into a test vault's `.obsi
 
 ```
 src/
-├── main.ts           plugin entry: commands, events, panel state, grammar check, export and screenplay commands
+├── main.ts           plugin entry: lifecycle, panel state; hands the work to the modules below
+├── commands/, menus.ts  command palette entries and context menus
+├── check/, habits/actions.ts, screenplay/actions.ts, export/actions.ts  what each command does
+├── storage/sidecar.ts   one JSON file per note (drafts today, submissions next)
+├── capabilities.ts   what this device can do (file picker, clipboard, XML)
+├── i18n.ts, locales/ interface strings (English is the source; other languages fall back to it)
 ├── constants.ts      settings defaults and shared types
 ├── settings.ts       settings tab (one table drives the searchable settings of Obsidian 1.13+ and the classic tab)
 ├── text/analysis.ts  prose map, statistics, readability, style insights, outline, LanguageTool chunks
@@ -29,6 +34,7 @@ src/
 ├── poetry/           poem detection, métrica and rhyme, verse layout, Poem tab
 ├── export/           manuscript model, page layout, PDF, Word, EPUB, text and ZIP writers
 ├── habits/           daily log, genres, sprints, dashboard
+├── submissions/      contest notes, submission records, preflight checks, CSV and calendar files, the page
 ├── revision/         drafts, comparison engine, revision page, Revise tab, editor marks, tracked changes
 └── modals/           export window, image picker, prompts
 ```
@@ -52,12 +58,15 @@ See [How it works](How-it-works) for what each part does. The analysis, metrics,
 | `substack.test.cjs` | Substack post from stories and poems (headings, links, stanzas, quotes), what is left out, the window and the clipboard. |
 | `habits.test.cjs` | Daily log, genres, streaks, sprints, dashboard. |
 | `revision.test.cjs` | Diff engine (including a randomised check of Myers), sections, editor marks, performance on novel-length text, draft store, tracked changes, the revision flow in the plugin. |
+| `foundations.test.cjs` | Per-note JSON files (recovery, newer versions, renames), device capabilities, interface strings, the platform switch. |
+| `guard.test.cjs`, `sandbox.test.cjs` | The release bundle has no Node or Electron code, and loads and starts with no `require`, `process` or `Buffer`, as a phone, tablet and desktop. |
+| `submissions.test.cjs` | Dates and yearly roll-over, contest notes, every preflight rule, pipeline and totals, CSV import, calendar file, and the flow from export to a logged submission. |
 | `analysis.test.cjs` | Words, language detection, dialogue, readability, outline reordering, LanguageTool chunks. |
 
 ## Continuous integration
 
-- `.github/workflows/ci.yml` runs type checking, lint and the tests on every push to `main` and every pull request.
-- `.github/workflows/release.yml` runs on a tag: it checks that the tag matches `manifest.json`, then lints, tests and builds, attests the build provenance and creates a **draft release** with `main.js`, `manifest.json` and `styles.css`.
+- `.github/workflows/ci.yml` runs type checking, lint and the tests on every push to `main` and every pull request, and a **layout** job that draws every screen at phone, tablet and desktop sizes in Chromium and WebKit and fails on overflow or tap targets under 44 px. See [`docs/DEVICE_TESTING.md`](../DEVICE_TESTING.md).
+- `.github/workflows/release.yml` runs on a tag: it checks that the tag matches `manifest.json`, then lints, tests and builds, attests the build provenance and creates a **draft release** with `main.js`, `manifest.json` and `styles.css`. A tag ending in `-beta.N` becomes a pre-release.
 
 ## Releasing
 

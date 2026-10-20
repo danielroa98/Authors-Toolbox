@@ -102,6 +102,17 @@ export interface ToolboxPrefs {
   draftsFolder: string;
   /** Revision view: "changes" (changed paragraphs and their neighbours) or "all". */
   revisionShow: "changes" | "all";
+  // submissions
+  /** Folder of contest notes; empty means any note with `type: contest`. */
+  contestsFolder: string;
+  /** Folder (in the vault) for submission records; hidden by default. */
+  submissionsFolder: string;
+  /** Days ahead to announce deadlines when Obsidian opens; 0 = never. */
+  noticeDays: number;
+  /** Show the next deadline in the status bar. */
+  showNextDeadline: boolean;
+  /** Last day the opening notice was shown (so it appears once a day). */
+  noticeDay: string;
 }
 
 export const DEFAULTS: ToolboxPrefs = {
@@ -123,4 +134,5 @@ export const DEFAULTS: ToolboxPrefs = {
   dailyGoal: 0, writingFolders: "", sprintMinutes: 25, sprintTarget: 500, sprints: [], habitsRange: "30", exportFont: "times", exportSpacing: "2", exportPage: "letter",
   exportContact: "", exportPseudonym: "", exportChapterBreaks: false,
   autoDrafts: true, autoDraftDays: 30, draftsFolder: ".authors-toolbox/drafts", revisionShow: "changes",
+  contestsFolder: "", submissionsFolder: ".authors-toolbox/submissions", noticeDays: 14, showNextDeadline: true, noticeDay: "",
 };

@@ -8,7 +8,12 @@ wiki_dir="${WIKI_DIR:-$repo_root/../Authors-Toolbox.wiki}"
 wiki_url="${WIKI_URL:-https://github.com/danielroa98/Authors-Toolbox.wiki.git}"
 
 if [ ! -d "$wiki_dir/.git" ]; then
-  git clone "$wiki_url" "$wiki_dir"
+  if ! git clone "$wiki_url" "$wiki_dir"; then
+    echo >&2
+    echo "Could not clone the wiki. GitHub creates the wiki repository only when its first page is saved:" >&2
+    echo "open the repository's Wiki tab, choose 'Create the first page', save it, then run this script again." >&2
+    exit 1
+  fi
 else
   git -C "$wiki_dir" pull --ff-only
 fi

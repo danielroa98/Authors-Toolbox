@@ -18,10 +18,11 @@ Everything else (statistics, style insights, outline, alignment, screenplay and 
 | Words written per note per day (about 13 months) | same `data.json` | Note paths and word counts only, no text. |
 | Sprint log | same `data.json` | Start time, length, target and words. |
 | Drafts | `.authors-toolbox/drafts/` in your vault | Full copies of notes. One JSON file per note. |
+| Submissions | `.authors-toolbox/submissions/` in your vault | Where each story was sent, status, dates and fees. One JSON file per story. Contest notes are ordinary notes. |
 | Exports | `Exports/` next to the note | Files you asked for. |
 | Note language, genre, goals | the note's own properties | Written only when you set them. |
 
-Nothing is stored outside your vault. Deleting the plugin removes `data.json`; drafts stay in your vault until you delete the `.authors-toolbox` folder.
+Nothing is stored outside your vault. Deleting the plugin removes `data.json`; drafts and submission records stay in your vault until you delete the `.authors-toolbox` folder.
 
 ## Contest anonymity
 

@@ -1,12 +1,14 @@
 import { goalProgress } from "./modals";
 import { draftWhen } from "./store";
 import type { Revision } from "./controller";
+import type { Submission } from "../submissions/model";
+import { STATUS_LABEL } from "../submissions/model";
 
 /* ---------- the Revise tab of the writing panel ---------- */
 
 const fmt = (n: number): string => Math.round(n).toLocaleString();
 
-export function renderRevise(el: HTMLElement, plugin: { revision: Revision }, st: { file: { path: string; basename: string }; text: string }): void {
+export function renderRevise(el: HTMLElement, plugin: { revision: Revision; submissions?: { latestFor(path: string): Submission | null | undefined } }, st: { file: { path: string; basename: string }; text: string }): void {
   const rev = plugin.revision;
   const path = st.file.path;
   const df = rev.cached(path);
@@ -41,6 +43,19 @@ export function renderRevise(el: HTMLElement, plugin: { revision: Revision }, st
     row.createSpan({ text: `${fmt(s.before)} → ${fmt(s.after)} words` });
     const p = s.paras;
     box.createDiv({ cls: "at-hint", text: `Paragraphs: ${p.changed} rewritten · ${p.added} new · ${p.removed} cut · ${p.moved} moved` });
+  }
+
+  // the version sent to a contest or magazine
+  const out = plugin.submissions?.latestFor(path);
+  if (out) {
+    const sent = out.draftId ? drafts.find((d) => d.id === out.draftId) : undefined;
+    const box = el.createDiv({ cls: "at-rev-since" });
+    box.createDiv({ cls: "at-label", text: `Latest submission: ${out.venue}` });
+    box.createDiv({ cls: "at-hint", text: `${STATUS_LABEL[out.status]}${out.sent ? ` · ${out.sent}` : ""}` });
+    if (sent) {
+      const cmp = box.createEl("button", { text: "Compare with the version sent" });
+      cmp.onclick = () => { void rev.open(rev.file(path), { base: sent.id, target: "current" }); };
+    }
   }
 
   // goal

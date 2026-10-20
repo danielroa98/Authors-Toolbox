@@ -3,7 +3,7 @@ name: Release Obsidian plugin
 on:
   push:
     tags:
-      - "*"
+      - "*"   # 1.11.0 is a release; 1.11.0-beta.1 is a test build for the Obsidian beta channel (BRAT)
 
 jobs:
   build:
@@ -19,8 +19,8 @@ jobs:
         run: |
           tag="${GITHUB_REF#refs/tags/}"
           version=$(node -p "require('./manifest.json').version")
-          if [ "$tag" != "$version" ]; then
-            echo "::error::Tag $tag does not match the version in manifest.json ($version). Bump manifest.json, package.json and versions.json first."
+          if [ "$tag" != "$version" ] && [[ ! "$tag" =~ ^${version//./\\.}-beta\.[0-9]+$ ]]; then
+            echo "::error::Tag $tag does not match the version in manifest.json ($version) or $version-beta.N. Bump manifest.json, package.json and versions.json first."
             exit 1
           fi
 
@@ -49,7 +49,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           tag="${GITHUB_REF#refs/tags/}"
+          flags=""
+          # a -beta.N tag is published as a pre-release so that it never becomes "latest" for everyone
+          if [[ "$tag" == *-beta.* ]]; then flags="--prerelease"; fi
           gh release create "$tag" \
             --title="$tag" \
-            --draft \
+            --draft $flags \
             main.js manifest.json styles.css

@@ -37,6 +37,7 @@ It works on **macOS, Windows, Linux, iPhone and iPad** and requires Obsidian 1.7
   - [Poetry mode](#poetry-mode)
   - [Writing habits](#writing-habits)
   - [Revision mode](#revision-mode)
+  - [Submissions and contests](#submissions-and-contests)
 - [Commands](#commands)
 - [Note properties](#note-properties)
 - [Settings](#settings)
@@ -198,6 +199,19 @@ Revising is not drafting: the word count may go down, and what matters is *what 
 
 
 → More in the wiki: [Revision mode](https://github.com/danielroa98/Authors-Toolbox/wiki/Revision-mode)
+
+### Submissions and contests
+
+From "ready" to "sent, and I know what happens next".
+
+- **Contest notes:** a note with `type: contest` and optional properties (`deadline`, `opens`, `recurs`, `word_min`, `word_max`, `languages`, `anonymous`, `fee`, `simultaneous`, `font`, `spacing`, `page_size`…). Create one from a template, or import many from a CSV. Nothing is fetched from the web.
+- **Checks before you send:** in the export window, *Check for a contest* compares the story with the rules: length, your name or contact details in an anonymous entry, language, layout (one tap applies it) and the deadline.
+- **Export for this contest:** applies the layout, exports the files, keeps the exact version as a draft and offers to log the submission.
+- **Submissions page:** upcoming deadlines, what is out and for how long, where each story has been, warnings (accepted here but still out elsewhere; simultaneous submissions), finished stories not sent anywhere, and totals with fees.
+- **Reminders:** next deadline in the status bar and a notice when Obsidian opens; deadlines as a calendar file for your phone.
+- Records are one small file per story in `.authors-toolbox/submissions`, like drafts.
+
+→ More in the wiki: [Submissions and contests](https://github.com/danielroa98/Authors-Toolbox/wiki/Submissions)
 ---
 
 ## Commands
@@ -264,6 +278,8 @@ On iPhone and iPad, add the commands you use most to the mobile toolbar (**Setti
 - **Revision:**
   - Keep a daily draft automatically, and for how many days.
   - Drafts folder.
+- **Submissions:**
+  - Contests folder, how many days ahead to announce deadlines, next deadline in the status bar, submissions folder.
 - **Manuscript export:**
   - Default layout.
   - Font, line spacing and page size.
@@ -310,7 +326,7 @@ Everything else runs entirely on your device: statistics, style insights, outlin
 
 Ideas under consideration, roughly in order of priority. Nothing here is promised; suggestions are welcome in the issues.
 
-Recently done: the TypeScript rewrite and searchable settings (1.5.1), dialogue detection on every line (1.5.2), manuscript export with a live preview (1.6), EPUB, plain text, project export, presets and the first part of poetry mode (1.7), writing habits with sprints, streaks and genre tracking (1.8), revision mode with drafts, comparisons and tracked changes (1.9), and Copy for Substack (1.10).
+Recently done: the TypeScript rewrite and searchable settings (1.5.1), dialogue detection on every line (1.5.2), manuscript export with a live preview (1.6), EPUB, plain text, project export, presets and the first part of poetry mode (1.7), writing habits with sprints, streaks and genre tracking (1.8), revision mode with drafts, comparisons and tracked changes (1.9), Copy for Substack (1.10), device checks for phones and tablets (1.11), and submissions and contests (1.12).
 
 ### Writing habits: next steps
 - **Words revised per day** in the habits dashboard, so revision days count too; recovering a deleted note from its drafts.
@@ -445,8 +461,8 @@ The wiki's pages and images live in [`docs/wiki/`](docs/wiki) and are published 
 1. Update `version` in `manifest.json` and `package.json`, and add the version to `versions.json`.
 2. Commit, then tag with the same version and push the tag:
    ```bash
-   git tag -a 1.10.0 -m "1.10.0"
-   git push origin 1.10.0
+   git tag -a 1.12.0 -m "1.12.0"
+   git push origin 1.12.0
    ```
 3. The GitHub Action checks that the tag matches `manifest.json`, runs lint and the tests, builds the plugin and creates a **draft release** with `main.js`, `manifest.json` and `styles.css` and a build-provenance attestation. Review it and publish.
 

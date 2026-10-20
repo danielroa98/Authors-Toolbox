@@ -1,3 +1,4 @@
+import { t } from "../i18n";
 import { ItemView, MarkdownView, Menu, Platform, setIcon, WorkspaceLeaf } from "obsidian";
 import type { PoemAnalysis } from "../poetry/metrics";
 import { renderPoem } from "../poetry/panel";
@@ -135,10 +136,10 @@ export class WritingView extends ItemView {
     const tabs = head.createDiv({ cls: "at-tabs" });
     const isSp = !!st.script;
     const T: [string, string, string][] = isSp
-      ? [["sp-stats", "clapperboard", "Script"], ["sp-scenes", "list-video", "Scenes"], ["sp-cast", "users", "Cast"], ["sp-notes", "lightbulb", "Notes"], ["check", "spell-check", "Check"], ["revise", "git-compare", "Revise"]]
+      ? [["sp-stats", "clapperboard", t("tab.script")], ["sp-scenes", "list-video", t("tab.scenes")], ["sp-cast", "users", t("tab.cast")], ["sp-notes", "lightbulb", t("tab.notes")], ["check", "spell-check", t("tab.check")], ["revise", "git-compare", t("tab.revise")]]
       : st.poem
-        ? [["poem", "feather", "Poem"], ["overview", "bar-chart-2", "Stats"], ["style", "sparkles", "Style"], ["check", "spell-check", "Check"], ["revise", "git-compare", "Revise"]]
-        : [["overview", "bar-chart-2", "Stats"], ["outline", "list-tree", "Outline"], ["style", "sparkles", "Style"], ["check", "spell-check", "Check"], ["revise", "git-compare", "Revise"]];
+        ? [["poem", "feather", t("tab.poem")], ["overview", "bar-chart-2", t("tab.stats")], ["style", "sparkles", t("tab.style")], ["check", "spell-check", t("tab.check")], ["revise", "git-compare", t("tab.revise")]]
+        : [["overview", "bar-chart-2", t("tab.stats")], ["outline", "list-tree", t("tab.outline")], ["style", "sparkles", t("tab.style")], ["check", "spell-check", t("tab.check")], ["revise", "git-compare", t("tab.revise")]];
     const tabKey = isSp ? "panelTabScript" : "panelTab";
     let cur = String(this.plugin.prefs[tabKey] || "");
     if (!T.some((x) => x[0] === cur)) cur = T[0][0];
