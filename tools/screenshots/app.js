@@ -14,7 +14,7 @@ export function parseFM(text) {
   for (const l of m[1].split("\n")) {
     const li = /^\s+-\s+(.*)$/.exec(l);
     if (li && key) { (Array.isArray(o[key]) ? o[key] : (o[key] = [])).push(unq(li[1])); continue; }
-    const k = /^([\w_À-ɏ]+):\s*(.*)$/.exec(l);
+    const k = /^([\w_\-À-ɏ]+):\s*(.*)$/.exec(l);
     if (!k) continue;
     key = k[1]; const v = k[2].trim();
     if (!v) { o[key] = []; continue; }

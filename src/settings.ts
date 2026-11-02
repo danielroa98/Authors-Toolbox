@@ -86,6 +86,7 @@ const GROUPS: Group[] = [
       { key: "genreGoals", kind: "textarea", name: "Goals per genre", desc: "One line per genre with the words you want to write in it each month, for example “horror: 5000”." },
       { key: "revisionStreak", kind: "toggle", name: "Count revision days toward the streak", desc: "A day of revising keeps the streak going when it reaches the daily goal in revised words (any revision when there is no goal). Revised words are the smaller of the words added and the words cut in a note since its first draft of the day." },
       { key: "writingFolders", kind: "textarea", name: "Writing folders", desc: "Folders with your works, one per line, for the genre, form and project breakdowns. Empty: the story folders and the scripts folder." },
+      { key: "ideasFolder", kind: "folder", name: "Ideas folder", desc: "Where “Add an idea for this work” keeps its notes, one per work. Empty: a folder called Ideas." },
       { key: "sprintMinutes", kind: "number", name: "Default sprint length (minutes)", fallback: 25 },
       { key: "sprintTarget", kind: "number", name: "Default sprint word target", desc: "Leave at zero for no target.", allowZero: true },
     ],

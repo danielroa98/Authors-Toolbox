@@ -68,13 +68,19 @@ test("daily goal, streaks, sprints and the dashboard", async () => {
   const view = new T.HabitsView({ app }, plugin);
   await view.onOpen();
   const txt = view.contentEl.textContent;
+  assert.match(txt, /At a glance/);
   assert.match(txt, /You write most in Terror: \d+%/);
-  assert.match(txt, /Romance/); assert.match(txt, /No genre/); assert.match(txt, /1 work has no genre yet/);
-  assert.match(txt, /Story/); assert.match(txt, /Poem/);
-  assert.match(txt, /La Ciudad Perdida/);
+  assert.match(txt, /Most written genre/);
   assert.match(txt, /10 days/);
   assert.equal(view.contentEl.querySelectorAll(".at-h-bar").length, 30);
   assert.match(txt, /1 sprint/);
+  // genres, forms and projects are on the Works tab
+  plugin.prefs.habitsTab = "works"; view.render();
+  const works = view.contentEl.textContent;
+  assert.match(works, /Romance/); assert.match(works, /No genre/); assert.match(works, /1 work has no genre yet/);
+  assert.match(works, /Story/); assert.match(works, /Poem/);
+  assert.match(works, /La Ciudad Perdida/);
+  assert.doesNotMatch(works, /At a glance/);
 });
 
 /* ---------- 1.13.2: revised words, goals, heatmap ---------- */
@@ -159,4 +165,115 @@ test("revised words come from the day's first draft, and show up on the dashboar
   assert.ok(view.contentEl.querySelectorAll(".at-heat-cell.lv4").length >= 1);
   assert.match(view.contentEl.querySelector(".at-heat-legend").textContent, /1\+.*150\+.*300\+.*450\+/s);
   assert.match(txt, /Calendar/);
+});
+
+/* ---------- 1.13.3: status, summary, tabs ---------- */
+
+test("status words, aliases, kinds and suggestions", () => {
+  const S = T.workStatus;
+  assert.equal(S.statusOf({ status: "Draft" }), "draft");
+  assert.equal(S.statusOf({ estado: "Borrador" }), "draft");
+  assert.equal(S.statusOf({ status: "Revisión" }), "editing");
+  assert.equal(S.statusOf({ status: ["terminado"] }), "finished");
+  assert.equal(S.statusOf({ status: "publicado" }), "published");
+  assert.equal(S.statusOf({ status: "Idea" }), "idea");
+  assert.equal(S.statusOf({ status: "active" }), null, "other uses of the property are left alone");
+  assert.equal(S.statusOf({}), null); assert.equal(S.statusOf(null), null);
+  assert.deepEqual(["Poem", "Story", "Novel", "Chapter", "Screenplay", "Essay", "Other"].map(S.kindOf), ["poems", "stories", "stories", "stories", "screenplays", "other", "other"]);
+  const c = S.countStatuses([{ status: "draft" }, { status: "draft" }, { status: null }, { status: "published" }]);
+  assert.deepEqual(c, { idea: 0, draft: 2, editing: 0, finished: 0, published: 1, none: 1 });
+  assert.equal(S.statusSentence(c), "Your works: 2 drafts and 1 published. 1 work has no status yet.");
+  assert.equal(S.statusSentence(S.countStatuses([{ status: null }, { status: null }])), "2 works have no status yet.");
+  assert.equal(S.statusSentence(S.countStatuses([])), "");
+  assert.equal(S.suggestStatus([{ status: "planned" }]), null);
+  assert.equal(S.suggestStatus([{ status: "sent" }, { status: "declined" }]), "finished");
+  assert.equal(S.suggestStatus([{ status: "declined" }, { status: "accepted" }]), "published");
+  assert.equal(S.suggestStatus([]), null);
+});
+
+test("the dashboard in plain sentences, and the genre leaders", () => {
+  const H = T.habitsSummary;
+  const log = { "2026-11-04": { "a.md": { s: 0, l: 120 } }, "2026-11-03": { "a.md": { s: 0, l: 400 } }, "2026-11-02": { "a.md": { s: 0, l: 400 } } };   // Wednesday
+  const goals = { dailyGoal: 300, weeklyGoal: 1000, monthlyGoal: 0, revisionStreak: false };
+  let s = H.summarize(log, "2026-11-04", goals);
+  assert.equal(s[0], "Today: 120 words. 180 words to go to reach your daily goal of 300.");
+  assert.equal(s[1], "This week: 920 words on 3 days. That is 92% of your weekly goal of 1,000.");
+  assert.equal(s[2], "Streak: 2 days in a row. Write 180 more words today to make it 3.");
+  s = H.summarize(log, "2026-11-04", { ...goals, dailyGoal: 0, weeklyGoal: 0 });
+  assert.equal(s[0], "Today: 120 words."); assert.equal(s[1], "This week: 920 words on 3 days."); assert.equal(s[2], "Streak: 3 days in a row.");
+  s = H.summarize({}, "2026-11-04", goals);
+  assert.deepEqual(s, ["You haven't written yet today. Your daily goal is 300 words.", "No words yet this week.", "Write 300 words today to start a streak."]);
+  assert.equal(H.weekDays(log, "2026-11-04"), 3);
+  const L2 = H.leaders(new Map([["Horror", 300], ["Mystery", 700], ["No genre", 5000]]), new Map([["Horror", 900], ["Mystery", 100]]), "No genre");
+  assert.deepEqual(L2.recent, { name: "Mystery", pct: 70 }); assert.deepEqual(L2.all, { name: "Horror", pct: 90 });
+  assert.deepEqual(H.leaders(new Map(), new Map()), { recent: null, all: null });
+});
+
+test("tabs, folding sections that are remembered, and the works board with status", async () => {
+  const { app, plugin } = await loadPlugin();
+  plugin.prefs.writingFolders = "S";
+  const fm = {
+    "S/Poem one.md": { type: "poem", status: "draft", genre: "Romance" },
+    "S/Story one.md": { type: "story", status: "finished", genre: "Terror" },
+    "S/Story two.md": { type: "story", genre: "Terror" },
+    "S/Script one.md": { type: "screenplay", estado: "Editando" },
+    "S/Sent story.md": { type: "story" },
+  };
+  const files = Object.keys(fm).map((p) => Object.assign(M.file(p), { stat: { mtime: 1 } }));
+  plugin.writingFiles = () => files;
+  app.metadataCache.getFileCache = (f) => ({ frontmatter: fm[f.path] || {} });
+  const poem = "---\ntype: poem\n---\nLine one\nLine two\n\nLine three\n";
+  app.vault.cachedRead = async (f) => (f.path.includes("Poem") ? poem : f.path.includes("Script") ? "INT. HOUSE - DAY\n\nSomeone enters.\n" : "---\ntype: story\n---\n" + "palabra ".repeat(100));
+  app.vault.getAbstractFileByPath = (p) => files.find((f) => f.path === p) || null;
+  plugin.submissions = { store: { all: async () => [{ path: "S/Sent story.md", title: "Sent story", sub: { status: "accepted", venue: "Contest X" } }, { path: "S/Story one.md", title: "Story one", sub: { status: "sent", venue: "Y" } }] } };
+  const view = new T.HabitsView({ app }, plugin);
+  await view.onOpen();
+  const root = view.contentEl;
+  // tabs: Overview is first and shows the sentences
+  const tabs = [...root.querySelectorAll(".at-tab")].map((b) => b.textContent);
+  assert.deepEqual(tabs, ["Overview", "Works", "Ideas"]);
+  assert.match(root.textContent, /Your works: 1 draft, 1 editing and 1 finished\. 2 works have no status yet\./);
+  assert.ok(root.querySelector("details.at-fold"), "sections fold");
+  // folding state is remembered per section
+  const chart = [...root.querySelectorAll("details.at-fold")].find((d) => d.textContent.startsWith("Words per day"));
+  assert.ok(chart.open, "open by default");
+  chart.open = false; chart.dispatchEvent(new window.Event("toggle"));
+  assert.equal(plugin.prefs.habitsOpen.chart, false);
+  view.render();
+  assert.equal([...root.querySelectorAll("details.at-fold")].find((d) => d.textContent.startsWith("Words per day")).open, false, "stays closed");
+  // the chart is also a table
+  assert.ok(root.querySelector(".at-h-asTable table"));
+  // Works tab: the board
+  [...root.querySelectorAll(".at-tab")][1].click();
+  assert.equal(plugin.prefs.habitsTab, "works");
+  const w = root.textContent;
+  assert.match(w, /Status of your works/);
+  assert.match(w, /Poems · 1/); assert.match(w, /Stories · 3/); assert.match(w, /Screenplays · 1/);
+  assert.match(w, /No status yet \(2\)/); assert.match(w, /Draft \(1\)/); assert.match(w, /Editing \(1\)/); assert.match(w, /Finished \(1\)/);
+  assert.match(w, /3 lines/, "poems show their lines");
+  assert.match(w, /~1 page · 1 scene/, "screenplays show pages and scenes");
+  assert.match(w, /100 words/);
+  const sent = [...root.querySelectorAll(".at-work")].find((r) => r.textContent.includes("Sent story"));
+  assert.match(sent.textContent, /Mark as published/, "an accepted submission suggests published");
+  assert.doesNotMatch([...root.querySelectorAll(".at-work")].find((r) => r.textContent.includes("Story one")).textContent, /Mark as/, "works with a status get no suggestion");
+  // writing the status
+  const written = {};
+  app.fileManager = { processFrontMatter: async (f, fn) => { const o = written[f.path] = { ...(fm[f.path] || {}) }; fn(o); } };
+  [...sent.querySelectorAll("button")][0].click();
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(written["S/Sent story.md"].status, "published");
+  const sc = files.find((f) => f.path === "S/Script one.md");
+  await plugin.setStatus(sc, "finished");
+  assert.deepEqual([written["S/Script one.md"].status, written["S/Script one.md"].estado], ["finished", undefined], "the Spanish key is replaced");
+  await plugin.setStatus(sc, null);
+  assert.equal(written["S/Script one.md"].status, undefined);
+  // the modal
+  let picked;
+  const modal = new T.StatusModal(app, "X", "draft", "finished", (s) => { picked = s; });
+  modal.open();
+  const opts = [...modal.contentEl.querySelectorAll(".at-status-opt")];
+  assert.equal(opts.length, 5); assert.ok(opts[1].className.includes("is-active")); assert.match(opts[3].textContent, /suggested/);
+  opts[2].click(); assert.equal(picked, "editing");
+  const clear = new T.StatusModal(app, "X", "draft", null, (s) => { picked = s; }); clear.open();
+  clear.contentEl.querySelector("button.at-ghost").click(); assert.equal(picked, null);
 });

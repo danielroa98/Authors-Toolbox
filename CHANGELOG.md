@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.13.3 — 2026-11-02
+A friendlier Writing habits page, the status of each work, and ideas for what comes next.
+- **Tabs:** Overview, Works and Ideas. Sections fold and remember how you left them; the calendar and sprints start folded on a narrow pane.
+- **At a glance:** today, the week, the streak (and what to write to extend it), the genre you write most and the works by status, in plain sentences. Every tile has a visible line of explanation; the chart has a table version; empty sections say what to do next.
+- **Most written genre** card: last 30 days and over all your works.
+- **Status of your works:** `status` property (`idea`, `draft`, `editing`, `finished`, `published`, Spanish names accepted), *Set status of this note…*, and a board of poems, stories and screenplays by status with lines, pages and scenes or words. Submissions suggest a status (accepted → published, sent → finished) as a *Mark as…* button; nothing changes without a tap.
+- **Ideas:** *Add an idea for this work…* (sequel, prequel, spin-off, what if, loose thread, character) with prompts worked out on your device from the text: the ending, questions left open, names mentioned once or twice, characters who vanish, a screenplay's last scene and minor characters, plus craft questions. Ideas go to one `type: ideas` note per work. The Ideas tab lists **Ready for a next step**, your ideas and **series** (`sequel_of`). No service and no model are used.
+- New setting: Ideas folder.
+
 ## 1.13.2 — 2026-11-02
 Habits, revision and export.
 - **Revised words:** the smaller of the words added and the words cut in a note since its first draft of the day. The Writing habits chart gets a second series and a *Revised today* tile; notes over about 150,000 words are skipped. **Count revision days toward the streak** (off by default) lets a day of revising keep a streak going.

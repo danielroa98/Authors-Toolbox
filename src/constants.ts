@@ -89,6 +89,9 @@ export interface ToolboxPrefs {
   sprintTarget: number;
   sprints: SprintRecord[];
   habitsRange: string;
+  /** Tab of the writing habits page, and which folding sections the writer opened or closed. */
+  habitsTab: string;
+  habitsOpen: Record<string, boolean>;
   exportFont: "times" | "courier" | "arial";
   exportSpacing: string;
   exportPage: "letter" | "a4";
@@ -107,6 +110,8 @@ export interface ToolboxPrefs {
   // submissions
   /** Folder of contest notes; empty means any note with `type: contest`. */
   contestsFolder: string;
+  /** Folder for the notes of ideas for sequels and continuations. */
+  ideasFolder: string;
   /** Folder (in the vault) for submission records; hidden by default. */
   submissionsFolder: string;
   /** Days ahead to announce deadlines when Obsidian opens; 0 = never. */
@@ -146,10 +151,10 @@ export const DEFAULTS: ToolboxPrefs = {
   // manuscript export
   exportLayout: "manuscript", exportFormats: "docx,pdf", exportKeepJustify: false, exportSceneBreak: "#", exportCoverPage: false, exportToc: false,
   exportPresets: {}, linesAsParagraphs: false,
-  dailyGoal: 0, writingFolders: "", sprintMinutes: 25, sprintTarget: 500, sprints: [], habitsRange: "30", exportFont: "times", exportSpacing: "2", exportPage: "letter",
+  dailyGoal: 0, writingFolders: "", sprintMinutes: 25, sprintTarget: 500, sprints: [], habitsRange: "30", habitsTab: "overview", habitsOpen: {}, exportFont: "times", exportSpacing: "2", exportPage: "letter",
   exportContact: "", exportPseudonym: "", exportChapterBreaks: false,
   autoDrafts: true, autoDraftDays: 30, draftsFolder: ".authors-toolbox/drafts", revisionShow: "changes",
-  contestsFolder: "", submissionsFolder: ".authors-toolbox/submissions", noticeDays: 14, showNextDeadline: true, noticeDay: "",
+  contestsFolder: "", ideasFolder: "", submissionsFolder: ".authors-toolbox/submissions", noticeDays: 14, showNextDeadline: true, noticeDay: "",
   weeklyGoal: 0, monthlyGoal: 0, genreGoals: "", revisionStreak: false,
   poemLineNumbers: false, poemMeterMarks: true,
 };

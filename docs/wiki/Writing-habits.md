@@ -1,5 +1,13 @@
 # Writing habits
 
+The page has three tabs: **Overview** (how you are doing), **Works** (where each poem, story and screenplay stands) and **Ideas** (what could come next). Sections fold; the page remembers which ones you opened or closed. On a narrow pane the calendar and sprints start folded.
+
+## At a glance
+
+The top of the Overview says it in sentences: today against your goal, the week (and its goal), the streak and what to write to extend it, the genre you write most, and how many works are in each status. Every number tile has a line of text under it, so nothing depends on a tooltip. The chart has a **Show as a table** option and the calendar a text summary for screen readers.
+
+<img src="images/habits.png" alt="Overview tab" width="720">
+
 The writing-habits dashboard shows how much you write, how regularly, and **what** you write. Open it with the **flame icon** in the ribbon or **Open writing habits**.
 
 ![Writing habits dashboard](images/habits.png)
@@ -65,11 +73,32 @@ genre: [horror, cuento urbano]
 
 The dashboard then shows:
 
-- **"You write most in …"**: the genre with the most words written in the selected period, and its share.
+- **Most written genre** card (last 30 days and over all your works) on the Overview, and **"You write most in …"**: the genre with the most words written in the selected period, and its share.
 - A row per genre: words written in the period (bar), number of **works** and their total **words**.
 - **Works with no genre yet**, so you can tag them in place.
 
 Genres are matched regardless of capitals (*terror* and *Terror* are the same genre), and values written as `#terror` or `[[terror]]` work too. A work with two genres counts fully in both.
+
+## Status of your works
+
+Give each work a **`status`**: `idea`, `draft`, `editing`, `finished` or `published` (also `borrador`, `edición`, `terminado`, `publicado`…). Or use **Set status of this note…**; one tap saves. The **Works** tab shows poems, stories and screenplays side by side, with a count per status and the works under each one (lines for poems, pages and scenes for screenplays, words for stories). Works with no status are listed first so you can set it in place.
+
+<img src="images/habits-works.png" alt="Works tab" width="720">
+
+If a work has submissions, the plugin **suggests** a status (accepted → published; sent anywhere → finished) as a *Mark as…* button. Nothing is changed without your tap.
+
+## Ideas for what comes next
+
+Everything here is written on this device from your own text; no service and no model are involved.
+
+- **Add an idea for this work…** (command, or the button in the Ideas tab) opens a window with the kinds *Sequel*, *Prequel*, *Spin-off*, *What if…*, *Loose thread* and *Character to follow*. Prompts drawn from the work are offered for each kind: how it ends, questions left open near the end, names mentioned only once or twice, characters who disappear before the end (for screenplays: the last scene, characters with few lines, locations used once), plus a few craft questions. Tap one to start from it.
+- Ideas go to one plain note per work, `Ideas/<Work> ideas.md` (folder in the settings), with `type: ideas` and `idea-for: "[[Work]]"`, and one section per kind. Edit it like any note.
+- **Ready for a next step** lists finished and published works with no ideas note yet.
+- **Series:** give a continuation `sequel_of: "[[Original]]"` and the Ideas tab groups it under the work it follows, with the words of the whole series.
+
+<img src="images/habits-ideas.png" alt="Ideas tab" width="720">
+
+<img src="images/idea.png" alt="Add an idea" width="480">
 
 ## Forms and projects
 

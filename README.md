@@ -182,6 +182,9 @@ Open **Writing habits** (ribbon flame icon or command) for a dashboard of how an
 - **Revised words:** the smaller of the words added and the words cut in a note since its first draft of the day, shown as a second series in the chart and a *Revised today* tile (it can optionally keep a streak going).
 - **Weekly, monthly and per-genre goals** with progress bars, and a **calendar** of the last year with darker squares for bigger days.
 - **Genres:** give each work a `genre` property (one or several: `genre: [terror, cuento urbano]`), or use *Set genre of this note…*, which suggests the genres you already use. The dashboard shows **which genre you write most** in the period, words written per genre, and how many works and words you have in each. Works without a genre are listed so you can tag them in place.
+- **Tabs and plain sentences:** Overview, Works and Ideas; an *At a glance* summary in words, text under every number, folding sections that remember how you left them, a table version of the chart.
+- **Status of your works:** a `status` property (idea, draft, editing, finished, published) and a board of poems, stories and screenplays by status; submissions suggest a status, never apply one.
+- **Ideas for what comes next:** *Add an idea for this work…* with prompts worked out from the text on your device (no service, no model), one ideas note per work, a *Ready for a next step* list and series through `sequel_of`.
 - **Forms and projects:** the same breakdown by form (story, poem, screenplay, article…, from `type`) and per project (from `anthology`), with progress towards a project's `word_goal`.
 - The breakdowns read the notes in your **writing folders** (a setting; by default the story folders and the scripts folder).
 
@@ -236,6 +239,8 @@ From "ready" to "sent, and I know what happens next".
 | Export folder as one manuscript… | right-click a folder in the file explorer |
 | Copy for Substack… | also in the note's ⋯ menu and the file explorer |
 | Open writing habits / Start a writing sprint… / Stop the writing sprint | |
+| Set status of this note… | |
+| Add an idea for this work… | |
 | Set genre of this note… | |
 | Save a draft of this note… / Compare drafts of this note | also in the note's ⋯ menu |
 | Show or hide changes since the last draft in the editor | |
@@ -334,7 +339,7 @@ Everything else runs entirely on your device: statistics, style insights, outlin
 
 Ideas under consideration, roughly in order of priority. Nothing here is promised; suggestions are welcome in the issues.
 
-Recently done: the TypeScript rewrite and searchable settings (1.5.1), dialogue detection on every line (1.5.2), manuscript export with a live preview (1.6), EPUB, plain text, project export, presets and the first part of poetry mode (1.7), writing habits with sprints, streaks and genre tracking (1.8), revision mode with drafts, comparisons and tracked changes (1.9), Copy for Substack (1.10), device checks for phones and tablets (1.11), submissions and contests (1.12), poetry tools: meter targets, scansion, sound and repetition, line numbers (1.13.1), and habits, revision and export follow-ups (1.13.2).
+Recently done: the TypeScript rewrite and searchable settings (1.5.1), dialogue detection on every line (1.5.2), manuscript export with a live preview (1.6), EPUB, plain text, project export, presets and the first part of poetry mode (1.7), writing habits with sprints, streaks and genre tracking (1.8), revision mode with drafts, comparisons and tracked changes (1.9), Copy for Substack (1.10), device checks for phones and tablets (1.11), submissions and contests (1.12), poetry tools: meter targets, scansion, sound and repetition, line numbers (1.13.1), habits, revision and export follow-ups (1.13.2), and a friendlier dashboard with status and ideas (1.13.3).
 
 ### Writing habits: next steps
 - **Words revised per day** in the habits dashboard, so revision days count too; recovering a deleted note from its drafts.

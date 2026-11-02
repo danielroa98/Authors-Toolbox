@@ -77,6 +77,8 @@ function habitCommands(p: AuthorsToolbox): void {
   p.addCommand({ id: "habits-open", name: t("cmd.habits-open"), icon: "flame", callback: () => { void p.openHabits(); } });
   p.addCommand({ id: "sprint-start", name: t("cmd.sprint-start"), icon: "timer", callback: () => p.openSprint() });
   p.addCommand({ id: "sprint-stop", name: t("cmd.sprint-stop"), icon: "timer-off", checkCallback: (checking) => { if (!p.sprint) return false; if (!checking) p.finishSprint(true); return true; } });
+  p.addCommand({ id: "status-set", name: t("cmd.status-set"), icon: "circle-dot", checkCallback: mdFile(p, (f) => p.openStatus(f)) });
+  p.addCommand({ id: "idea-add", name: t("cmd.idea-add"), icon: "lightbulb", checkCallback: mdFile(p, (f) => { void p.openIdea(f); }) });
   p.addCommand({ id: "genre-set", name: t("cmd.genre-set"), icon: "tags", checkCallback: mdFile(p, (f) => p.openGenre(f)) });
 }
 

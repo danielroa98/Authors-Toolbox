@@ -1,6 +1,9 @@
 import { Notice, TFile, TFolder, normalizePath } from "obsidian";
 import { GenreModal } from "./genre-modal";
 import { genresOf } from "./genres";
+import { StatusModal } from "./status-modal";
+import { WORK_STATUS_NAME, statusOf } from "./status";
+import type { WorkStatus } from "./status";
 import { HISTORY_DAYS, dayKey, prune, streaks } from "./log";
 import { SprintSummaryModal, StartSprintModal, fmtClock, sprintWords } from "./sprint";
 import type { SprintRecord } from "./sprint";
@@ -54,6 +57,20 @@ export function openGenre(plugin: AuthorsToolbox, file: TFile, after?: () => voi
       if (genres.length) f.genre = genres; else delete f.genre;
     }).then(() => { new Notice(genres.length ? `Genre: ${genres.join(", ")}` : "Genre removed."); after?.(); });
   }).open();
+}
+
+/** Set (or remove) the `status` property of a note. */
+export async function setStatus(plugin: AuthorsToolbox, file: TFile, status: WorkStatus | null): Promise<void> {
+  await plugin.app.fileManager.processFrontMatter(file, (f: Record<string, unknown>) => {
+    for (const k of ["estado", "estatus"]) delete f[k];
+    if (status) f.status = status; else delete f.status;
+  });
+  new Notice(status ? `Status: ${WORK_STATUS_NAME[status]}` : "Status removed.");
+}
+
+export function openStatus(plugin: AuthorsToolbox, file: TFile, after?: () => void, suggested: WorkStatus | null = null): void {
+  const current = statusOf(plugin.app.metadataCache.getFileCache(file)?.frontmatter);
+  new StatusModal(plugin.app, file.basename, current, suggested, (s) => { void setStatus(plugin, file, s).then(() => after?.()); }).open();
 }
 
 export function openSprint(plugin: AuthorsToolbox): void {

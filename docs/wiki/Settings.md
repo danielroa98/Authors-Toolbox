@@ -43,6 +43,7 @@ All options are in **Settings → Authors Toolbox**. On Obsidian 1.13 and later 
 | **Goals per genre** | — | One line per genre, “horror: 5000”: words per month. |
 | **Count revision days toward the streak** | Off | A day that reaches the daily goal in revised words keeps the streak going. |
 | **Writing folders** | — | Folders with your works, one per line, for the genre, form and project breakdowns. Empty: the story folders and the scripts folder. |
+| Ideas folder | Where *Add an idea for this work* keeps its notes, one per work. Empty: `Ideas`. |
 | **Default sprint length (minutes)** | 25 |  |
 | **Default sprint word target** | 500 | Leave at zero for no target. |
 

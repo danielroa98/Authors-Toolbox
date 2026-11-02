@@ -82,6 +82,29 @@
   "h": 1000,
   "full": true
  },
+ "habits-works": {
+  "scene": "habitsworks",
+  "body": "no-sidebar tall",
+  "w": 1200,
+  "h": 1000,
+  "full": true
+ },
+ "habits-ideas": {
+  "scene": "habitsideas",
+  "body": "no-sidebar tall",
+  "w": 1200,
+  "h": 900,
+  "full": true
+ },
+ "status": {
+  "scene": "status",
+  "clip": ".modal"
+ },
+ "idea": {
+  "scene": "idea",
+  "clip": ".modal",
+  "h": 900
+ },
  "sprint-start": {
   "scene": "sprint",
   "clip": ".modal"

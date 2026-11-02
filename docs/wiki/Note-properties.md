@@ -36,7 +36,9 @@ status: draft
 | `pseudonym` | text | Pen name for the contest layout of this note (overrides the setting). |
 | `format` | `short`, `feature`, `pilot` (`corto`, `largo`, `piloto`, `tv`) | Typical page range in a script's Script tab. |
 | `credit`, `author`, `adapted_from`, `draft_date`, `contact` | text | Title page of a `.fountain` export. |
-| `status` | anything | Not used by the plugin; shown here because the templates include it, and it's kept when you restore a draft. |
+| `status` (or `estado`) | `idea`, `draft`, `editing`, `finished`, `published` (Spanish names work) | Where the work stands, in the Works tab of [writing habits](Writing-habits#status-of-your-works). Other values are left alone. |
+| `sequel_of` | a link | The work this one continues; the Ideas tab groups series ([Writing habits](Writing-habits#ideas-for-what-comes-next)). |
+| `type: ideas`, `idea-for` | a link | The note of ideas for a work. Not counted as a work. |
 
 ## Folders instead of properties
 

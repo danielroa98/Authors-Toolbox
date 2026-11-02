@@ -34,6 +34,9 @@ import { SubmissionsView, VIEW_SUBMISSIONS } from "./submissions/view";
 import * as check from "./check/languagetool";
 import * as nav from "./view/navigation";
 import * as habits from "./habits/actions";
+import * as ideas from "./ideas/actions";
+import type { IdeaKind } from "./ideas/ideas";
+import type { WorkStatus } from "./habits/status";
 import * as script from "./screenplay/actions";
 import * as exp from "./export/actions";
 
@@ -397,6 +400,12 @@ export default class AuthorsToolbox extends Plugin {
   writingFiles(): TFile[] { return habits.writingFiles(this); }
   knownGenres(): string[] { return habits.knownGenres(this); }
   openGenre(file: TFile, after?: () => void): void { return habits.openGenre(this, file, after); }
+  openStatus(file: TFile, after?: () => void, suggested: WorkStatus | null = null): void { return habits.openStatus(this, file, after, suggested); }
+  setStatus(file: TFile, status: WorkStatus | null): Promise<void> { return habits.setStatus(this, file, status); }
+  openIdea(file: TFile, after?: () => void): Promise<void> { return ideas.openIdeaModal(this, file, after); }
+  openIdeaNote(file: TFile): void { return ideas.openIdeaNote(this, file); }
+  findIdeas(file: TFile): TFile | null { return ideas.findIdeas(this, file); }
+  addIdea(file: TFile, kind: IdeaKind, idea: string): Promise<TFile | null> { return ideas.addIdeaFor(this, file, kind, idea); }
   openSprint(): void { return habits.openSprint(this); }
   startSprint(minutes: number, target: number): void { return habits.startSprint(this, minutes, target); }
   finishSprint(early: boolean): void { return habits.finishSprint(this, early); }

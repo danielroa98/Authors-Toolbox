@@ -51,6 +51,8 @@ Every command is in the command palette (Ctrl/Cmd + P) under **Authors Toolbox**
 | Open writing habits | ribbon (flame icon) | See [Writing habits](Writing-habits). |
 | Start a writing sprint… | dashboard, Stats tab | |
 | Stop the writing sprint | *Stop* in the writing panel | Only while a sprint runs. |
+| Set status of this note… | dashboard | |
+| Add an idea for this work… | dashboard | |
 | Set genre of this note… | dashboard | |
 
 ## Submissions

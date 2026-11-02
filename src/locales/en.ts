@@ -35,6 +35,8 @@ export const en = {
   "cmd.habits-open": "Open writing habits",
   "cmd.sprint-start": "Start a writing sprint…",
   "cmd.sprint-stop": "Stop the writing sprint",
+  "cmd.status-set": "Set status of this note…",
+  "cmd.idea-add": "Add an idea for this work…",
   "cmd.genre-set": "Set genre of this note…",
   "cmd.draft-save": "Save a draft of this note…",
   "cmd.revision-open": "Compare drafts of this note",
