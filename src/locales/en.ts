@@ -40,6 +40,7 @@ export const en = {
   "cmd.revision-open": "Compare drafts of this note",
   "cmd.revision-marks": "Show or hide changes since the last draft in the editor",
   "cmd.revision-word": "Export the changes since the last draft with tracked changes (.docx)",
+  "cmd.draft-recover": "Recover a deleted note…",
   "cmd.revision-goal": "Set a revision goal for this note…",
   "cmd.submissions-open": "Open submissions",
   "cmd.contest-new": "New contest note…",

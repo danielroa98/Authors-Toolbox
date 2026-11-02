@@ -234,6 +234,7 @@ export default class AuthorsToolbox extends Plugin {
       const text = v.editor ? v.editor.getValue() : (v as unknown as { data?: string }).data || "";
       const n = proseMap(text).paras.reduce((t, p) => t + (p.kind === "heading" ? 0 : words(p.plain).length), 0);
       this.trackDaily(v.file.path, n);
+      this.revision.trackRevised(v.file.path, text);
       void this.revision.checkpoint(v.file.path, text);
       return;
     }
@@ -278,6 +279,7 @@ export default class AuthorsToolbox extends Plugin {
     // hyphenation & screen readers follow the note language
     try { view.contentEl.setAttr("lang", L.code === "auto" ? analysis.lang : L.code.slice(0, 2)); } catch { /* ignore */ }
     this.trackDaily(file.path, analysis.words);
+    this.revision.trackRevised(file.path, text);
     void this.revision.checkpoint(file.path, text);
   }
 

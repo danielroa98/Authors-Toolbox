@@ -36,6 +36,8 @@ export interface Manuscript {
   words: number;
 }
 
+export interface CoverImage { data: Uint8Array; type: "image/jpeg" | "image/png" }
+
 export type Layout = "manuscript" | "contest";
 export type FontChoice = "times" | "courier" | "arial";
 export type PageSize = "letter" | "a4";
@@ -62,6 +64,10 @@ export interface ExportOptions {
   coverPage: boolean;
   /** Poems: number every fifth line in the margin. */
   lineNumbers?: boolean;
+  /** A table of contents page after the title page (PDF and Word; EPUB always has one). */
+  toc?: boolean;
+  /** EPUB: the cover image. */
+  cover?: CoverImage | null;
   lang: "es" | "en";
   /** Word export only: write `ins`/`del` runs as tracked changes by this author at this date (ISO). */
   track?: { author: string; date: string };
@@ -78,8 +84,8 @@ export const justifies = (o: ExportOptions): boolean => o.layout === "contest" |
 /** Labels in the story's language. */
 export function labels(lang: "es" | "en") {
   return lang === "es"
-    ? { by: "por", words: "palabras", about: "aprox.", pseudonym: "Seudónimo", end: "FIN" }
-    : { by: "by", words: "words", about: "about", pseudonym: "Pseudonym", end: "END" };
+    ? { by: "por", words: "palabras", about: "aprox.", pseudonym: "Seudónimo", end: "FIN", contents: "Índice" }
+    : { by: "by", words: "words", about: "about", pseudonym: "Pseudonym", end: "END", contents: "Contents" };
 }
 
 /** Word count rounded the way submission guidelines expect (nearest 100; nearest 10 under 1,000). */
@@ -322,6 +328,16 @@ export function buildManuscript(text: string, opts: { fallbackTitle: string; fmT
   while (blocks.length && (blocks[blocks.length - 1].kind === "break" || blocks[blocks.length - 1].kind === "stanza")) blocks.pop();
   if (!title) title = opts.fallbackTitle;
   return { title, subtitle, blocks, words: countWords(blocks) };
+}
+
+/**
+ * What a table of contents lists: the chapters of a project (one per note) or, in a single work,
+ * its top-level headings.
+ */
+export function tocEntries(ms: Manuscript): { title: string; block: Extract<Block, { kind: "heading" }> }[] {
+  const heads = ms.blocks.filter((b): b is Extract<Block, { kind: "heading" }> => b.kind === "heading");
+  const top = heads.some((h) => h.chapter) ? heads.filter((h) => h.chapter) : heads.filter((h) => h.level === Math.min(...heads.map((x) => x.level)));
+  return top.map((block) => ({ title: runsText(block.runs).trim(), block })).filter((e) => e.title);
 }
 
 export function countWords(blocks: Block[]): number {

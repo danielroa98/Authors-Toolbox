@@ -138,7 +138,7 @@ Turn a story, a poem or a whole project into submission-ready files: run *Export
 - **Options:** Times New Roman, Courier or Arial at 12 pt; double or 1.5 spacing; Letter or A4; scene-break symbol (`#`, `* * *`, `—` or a blank line); a **cover page**; chapters on a new page; **keep justified paragraphs**.
 - **Presets:** save the current options under a name (for example one per contest) and apply them in one tap. Presets never store your name or contact details.
 - **Whole projects:** export an **anthology note** (the stories whose `anthology` property links to it, plus any it links to in its text, in that order) or **a folder** (right-click → *Export folder as one manuscript…*). Notes are ordered by an `order` property, then `date_created`, then name. Each note becomes a chapter that starts on a new page, with the total word count on the first page.
-- **What goes in:** the first `#` heading is the title and a heading right under it the subtitle (or your byline, which is dropped). Every line is a paragraph with a first-line indent. Italics and bold are kept, headings become section titles, scene-break lines become the chosen symbol, and the text ends with *FIN* / *END*. Callouts (concept art, author notes), comments, images, tables and code are left out. Centered and right-aligned paragraphs keep their alignment. Poems keep their lines, indentation and stanzas.
+- **What goes in:** the first `#` heading is the title and a heading right under it the subtitle (or your byline, which is dropped). Every line is a paragraph with a first-line indent. Italics and bold are kept, headings become section titles, scene-break lines become the chosen symbol, and the text ends with *FIN* / *END*. Callouts (concept art, author notes), comments, images, tables and code are left out. Centered and right-aligned paragraphs keep their alignment. Poems keep their lines, indentation and stanzas; a folder of poems exports as a **poetry collection** (one poem per page). An optional **table of contents** (exact page numbers in PDF, a real Word field in Word) and an **EPUB cover image** are available.
 - Files are saved in an `Exports` folder next to the note (or inside the exported folder). Everything is generated inside Obsidian, with no internet connection, on desktop, iPhone and iPad.
 
 
@@ -179,6 +179,8 @@ Open **Writing habits** (ribbon flame icon or command) for a dashboard of how an
 - **Words per day** for the last 30, 90 or 365 days (weekly bars for the year), with your **daily goal** as a line. "Words written" counts what each note grew by in a day, so editing and cutting don't erase a day's work. About 13 months of history are kept, and renamed notes keep theirs.
 - **Today, this week, this month**, writing days, and your **current and best streak** (days that reach the daily goal, or any writing when there's no goal). The Stats tab shows today's goal progress and the streak too.
 - **Writing sprints:** *Start a writing sprint…* sets a timer and a word target. A countdown and the words written appear in the status bar and the writing panel; at the end a summary shows words, words per minute and whether you hit the target. Words in any note count.
+- **Revised words:** the smaller of the words added and the words cut in a note since its first draft of the day, shown as a second series in the chart and a *Revised today* tile (it can optionally keep a streak going).
+- **Weekly, monthly and per-genre goals** with progress bars, and a **calendar** of the last year with darker squares for bigger days.
 - **Genres:** give each work a `genre` property (one or several: `genre: [terror, cuento urbano]`), or use *Set genre of this note…*, which suggests the genres you already use. The dashboard shows **which genre you write most** in the period, words written per genre, and how many works and words you have in each. Works without a genre are listed so you can tag them in place.
 - **Forms and projects:** the same breakdown by form (story, poem, screenplay, article…, from `type`) and per project (from `anthology`), with progress towards a project's `word_goal`.
 - The breakdowns read the notes in your **writing folders** (a setting; by default the story folders and the scripts folder).
@@ -196,6 +198,7 @@ Revising is not drafting: the word count may go down, and what matters is *what 
   - **Style:** sentences, average sentence length, long sentences, readability, dialogue, adverbs and crutch words per 1,000 words, and vocabulary variety, before → after.
   - **The text** with additions, cuts and moved paragraphs marked word by word. *Changes only* hides untouched paragraphs. Tap a paragraph to open it in the note; **Restore** puts a cut paragraph back, **Undo changes** brings back a paragraph's earlier wording.
   - **Drafts:** the history of the note with words and change from the previous draft. Compare, rename, restore a whole draft (the current text is saved first and the note keeps its properties), copy it to a new note, or delete it.
+- **Recover a deleted note…** lists notes that no longer exist but still have drafts, and puts one back where it was or in a *Recovered* folder.
 - **Revision goal:** *cut 10%* or *reach 5,000 words*, measured from a draft, with a progress bar on the revision page and in the Revise tab.
 - **Changes in the editor:** *Show changes in the editor* marks new lines (green), rewritten lines (orange) and where text was cut (red) in the margin, updated as you type.
 - **Tracked changes for your editor:** *Export with tracked changes* writes a manuscript (.docx) in which the changes since a draft are real tracked changes that can be accepted or rejected in Word, Pages, Google Docs or LibreOffice.
@@ -238,6 +241,7 @@ From "ready" to "sent, and I know what happens next".
 | Show or hide changes since the last draft in the editor | |
 | Export the changes since the last draft with tracked changes (.docx) | |
 | Set a revision goal for this note… | |
+| Recover a deleted note… | |
 | Screenplay: new script… / adapt this story into a script / export as .fountain | |
 | Screenplay: format line as Scene heading / Action / Character / Parenthetical / Transition / Centered | also in the right-click menu in scripts |
 | Screenplay: insert page break | |
@@ -330,7 +334,7 @@ Everything else runs entirely on your device: statistics, style insights, outlin
 
 Ideas under consideration, roughly in order of priority. Nothing here is promised; suggestions are welcome in the issues.
 
-Recently done: the TypeScript rewrite and searchable settings (1.5.1), dialogue detection on every line (1.5.2), manuscript export with a live preview (1.6), EPUB, plain text, project export, presets and the first part of poetry mode (1.7), writing habits with sprints, streaks and genre tracking (1.8), revision mode with drafts, comparisons and tracked changes (1.9), Copy for Substack (1.10), device checks for phones and tablets (1.11), submissions and contests (1.12), and poetry tools: meter targets, scansion, sound and repetition, line numbers (1.13.1).
+Recently done: the TypeScript rewrite and searchable settings (1.5.1), dialogue detection on every line (1.5.2), manuscript export with a live preview (1.6), EPUB, plain text, project export, presets and the first part of poetry mode (1.7), writing habits with sprints, streaks and genre tracking (1.8), revision mode with drafts, comparisons and tracked changes (1.9), Copy for Substack (1.10), device checks for phones and tablets (1.11), submissions and contests (1.12), poetry tools: meter targets, scansion, sound and repetition, line numbers (1.13.1), and habits, revision and export follow-ups (1.13.2).
 
 ### Writing habits: next steps
 - **Words revised per day** in the habits dashboard, so revision days count too; recovering a deleted note from its drafts.

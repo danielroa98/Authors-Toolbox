@@ -121,7 +121,12 @@ export function buildEpub(ms: Manuscript, o: ExportOptions): Uint8Array {
     t.byline ? `<p class="byline">${esc(t.byline)}</p>` : "",
   ].join("\n");
 
-  const files: { name: string; body: string }[] = [{ name: "title.xhtml", body: page(ms.title, lang, `<section epub:type="titlepage">\n${titleBody}\n</section>`) }];
+  const cover = o.cover ?? null;
+  const coverFile = cover ? `images/cover.${cover.type === "image/png" ? "png" : "jpg"}` : "";
+  const files: { name: string; body: string }[] = [
+    ...(cover ? [{ name: "cover.xhtml", body: page(ms.title, lang, `<section epub:type="cover" style="text-align:center;margin:0;padding:0"><img src="${coverFile}" alt="${esc(lang === "es" ? "Portada" : "Cover")}" style="max-width:100%;max-height:100%;height:auto"/></section>`) }] : []),
+    { name: "title.xhtml", body: page(ms.title, lang, `<section epub:type="titlepage">\n${titleBody}\n</section>`) },
+  ];
   chs.forEach((c, k) => {
     const last = k === chs.length - 1;
     files.push({ name: `ch${k + 1}.xhtml`, body: page(c.title, lang, `<section epub:type="chapter">\n${chapterBody(c.blocks, o)}${last ? `\n<p class="end">${esc(L.end)}</p>` : ""}\n</section>`) });
@@ -143,12 +148,13 @@ ${["title.xhtml", ...chs.map((_, k) => `ch${k + 1}.xhtml`)].map((src, k) => `<na
 <dc:title>${esc(ms.title)}</dc:title>
 ${creator ? `<dc:creator>${esc(creator)}</dc:creator>` : ""}
 <dc:language>${lang}</dc:language>
-<meta property="dcterms:modified">${modified}</meta>
+${cover ? '<meta name="cover" content="cover-image"/>\n' : ""}<meta property="dcterms:modified">${modified}</meta>
 </metadata>
 <manifest>
 <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
 <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
 <item id="css" href="style.css" media-type="text/css"/>
+${cover ? `<item id="cover-image" href="${coverFile}" media-type="${cover.type}" properties="cover-image"/>` : ""}
 ${files.map((f, k) => `<item id="p${k}" href="${f.name}" media-type="application/xhtml+xml"/>`).join("\n")}
 </manifest>
 <spine toc="ncx">
@@ -166,6 +172,7 @@ ${files.map((_, k) => `<itemref idref="p${k}"/>`).join("\n")}
     { name: "OEBPS/nav.xhtml", data: enc.encode(nav) },
     { name: "OEBPS/toc.ncx", data: enc.encode(ncx) },
     { name: "OEBPS/style.css", data: enc.encode(CSS) },
+    ...(cover ? [{ name: `OEBPS/${coverFile}`, data: cover.data }] : []),
     ...files.map((f) => ({ name: `OEBPS/${f.name}`, data: enc.encode(f.body) })),
   ]);
 }

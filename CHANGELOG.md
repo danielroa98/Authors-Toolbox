@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.13.2 — 2026-11-02
+Habits, revision and export.
+- **Revised words:** the smaller of the words added and the words cut in a note since its first draft of the day. The Writing habits chart gets a second series and a *Revised today* tile; notes over about 150,000 words are skipped. **Count revision days toward the streak** (off by default) lets a day of revising keep a streak going.
+- **Goals:** weekly and monthly word goals and goals per genre (`horror: 5000` per month), with progress bars. Streaks stay on the daily goal.
+- **Calendar:** a year of days as a grid with four steps of intensity and the word counts of each step as text; the last 13 weeks on a narrow pane.
+- **Table of contents** in PDF (exact page numbers, dot leaders, continues over pages) and Word (a real TOC field built from outline levels, already filled in, nothing asks to update). Chapters of a project, or the top-level headings of a story.
+- **EPUB cover image:** chosen in the export window or from a `cover` property (a path or a link), JPEG or PNG, as the EPUB 3 cover image and first page; a warning over 3 MB.
+- **Poetry collections:** a folder or anthology of poems exports as a book, one poem per page, line numbers restarting at each poem, with the table of contents.
+- **Recover a deleted note…:** lists notes that were deleted but still have drafts, and restores a chosen draft where the note was (folders recreated) or in *Recovered*; never overwrites.
+- New settings: weekly, monthly and per-genre goals, revision streak, table of contents.
+
 ## 1.13.1 — 2026-11-02
 Poetry.
 - **Meter target:** add a `meter` property (`11`, `endecasílabo`, `8 syllables`, `iambic pentameter`, `soneto`…). The Poem tab marks lines more than one syllable away (one syllable is allowed, like the form recogniser) and counts them; the editor underlines them (switch off in settings).

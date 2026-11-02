@@ -3,11 +3,12 @@ import { Modal, Notice, Platform, Setting, TFile, TFolder, normalizePath } from 
 import type { App } from "obsidian";
 import type { ExportPreset, ToolboxPrefs } from "../constants";
 import { buildDocx } from "../export/docx";
+import { coverLink, coverType, coverWarning } from "../export/cover";
 import { buildEpub } from "../export/epub";
 import { layoutManuscript, pageMarks } from "../export/layout";
 import type { PageLayout } from "../export/layout";
 import { labels, roundedWords } from "../export/manuscript";
-import type { ExportOptions, Manuscript, SceneBreak } from "../export/manuscript";
+import type { CoverImage, ExportOptions, Manuscript, SceneBreak } from "../export/manuscript";
 import { buildPdf } from "../export/pdf";
 import { buildText } from "../export/text";
 import { TextPrompt } from "./prompts";
@@ -47,6 +48,8 @@ export interface ExportTarget {
   raw?: string;
   /** Path of a contest note to check against from the start. */
   contest?: string;
+  /** Cover image for the EPUB: the note's `cover` property (a path or a link). */
+  cover?: string;
 }
 
 const FORMATS: [string, string][] = [["docx", "Word"], ["pdf", "PDF"], ["epub", "EPUB"], ["txt", "Plain text"]];
@@ -64,10 +67,14 @@ export class ExportManuscriptModal extends Modal {
   private contest: Contest | null = null;
   private checksEl!: HTMLElement;
   private contestBtn!: Setting;
+  private coverRow!: Setting;
+  private coverPath = "";
+  private coverMsg = "";
 
   constructor(app: App, private host: ExportHost, private target: ExportTarget) {
     super(app);
     this.pseudonym = target.pseudonym?.trim() || host.prefs.exportPseudonym;
+    this.coverPath = coverLink(target.cover);
     if (target.contest) this.contest = host.contests?.().find((c) => c.path === target.contest) ?? null;
   }
 
@@ -77,8 +84,30 @@ export class ExportManuscriptModal extends Modal {
       layout: s.exportLayout, font: s.exportFont, spacing: parseFloat(s.exportSpacing) || 2, page: s.exportPage,
       author: s.authorName, contact: s.exportContact, pseudonym: this.pseudonym,
       chapterBreaks: s.exportChapterBreaks, keepJustify: s.exportKeepJustify, sceneBreak: s.exportSceneBreak,
-      coverPage: s.exportCoverPage, lang: this.target.lang, lineNumbers: s.poemLineNumbers,
+      coverPage: s.exportCoverPage, lang: this.target.lang, lineNumbers: s.poemLineNumbers, toc: s.exportToc,
     };
+  }
+
+  private coverNote(): string {
+    return "A JPEG or PNG in your vault (a path or a link), used by the EPUB. Taken from the note's cover property when it has one." + (this.coverMsg ? ` ${this.coverMsg}` : "");
+  }
+
+  /** Find and read the cover image. Returns null (and says why) when it can't be used. */
+  private async loadCover(): Promise<CoverImage | null> {
+    if (!this.coverPath) return null;
+    const f = this.app.metadataCache.getFirstLinkpathDest(this.coverPath, this.target.path ?? "") ?? this.app.vault.getAbstractFileByPath(normalizePath(this.coverPath));
+    if (!(f instanceof TFile)) { this.coverMsg = "Image not found."; return null; }
+    const data = new Uint8Array(await this.app.vault.readBinary(f));
+    const type = coverType(data);
+    if (!type) { this.coverMsg = "That isn't a JPEG or PNG image."; return null; }
+    this.coverMsg = coverWarning(data.length);
+    return { data, type };
+  }
+
+  private async checkCover(): Promise<void> {
+    this.coverMsg = "";
+    if (this.coverPath) await this.loadCover();
+    this.coverRow.setDesc(this.coverNote());
   }
 
   private formats(): Set<string> {
@@ -154,6 +183,10 @@ export class ExportManuscriptModal extends Modal {
       .setValue(s.exportKeepJustify).onChange((v) => { s.exportKeepJustify = v; changed(); }));
     new Setting(left).setName("Cover page").addToggle((t) => t
       .setValue(s.exportCoverPage).onChange((v) => { s.exportCoverPage = v; changed(); }));
+    new Setting(left).setName("Table of contents").setDesc("A contents page after the title page, in the printed and document formats.").addToggle((t) => t
+      .setValue(s.exportToc).onChange((v) => { s.exportToc = v; changed(); }));
+    this.coverRow = new Setting(left).setName("Cover image for e-books").setDesc(this.coverNote())
+      .addText((t) => t.setPlaceholder("covers/book.jpg").setValue(this.coverPath).onChange((v) => { this.coverPath = v.trim(); void this.checkCover(); }));
     new Setting(left).setName("Number poem lines").setDesc("Numbers every fifth line of a poem in the exported file.").addToggle((t) => t
       .setValue(s.poemLineNumbers).onChange((v) => { s.poemLineNumbers = v; this.host.settingChanged?.("poemLineNumbers"); changed(); }));
     new Setting(left).setName("Chapters on a new page").addToggle((t) => t
@@ -326,7 +359,12 @@ export class ExportManuscriptModal extends Modal {
       };
       if (fmts.has("docx")) await save("docx", buildDocx(t.ms, o));
       if (fmts.has("pdf")) await save("pdf", buildPdf(layoutManuscript(t.ms, o), o, t.ms.title));
-      if (fmts.has("epub")) await save("epub", buildEpub(t.ms, o));
+      if (fmts.has("epub")) {
+        const cover = await this.loadCover();
+        if (this.coverPath && !cover) new Notice(`EPUB made without a cover: ${this.coverMsg}`);
+        else if (this.coverMsg) new Notice(this.coverMsg, 8000);
+        await save("epub", buildEpub(t.ms, { ...o, cover }));
+      }
       if (fmts.has("txt")) await save("txt", new TextEncoder().encode(buildText(t.ms, o)));
     } catch (e) {
       console.error("Authors Toolbox:", e);

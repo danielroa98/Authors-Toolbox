@@ -103,6 +103,12 @@ The marks update as you type, so you can revise with the old version in mind wit
 
 The file uses your [manuscript export](Manuscript-export) settings (font, spacing, page size, name and contact) and is saved in the `Exports` folder as *Story (changes since Draft 1).docx*.
 
+## Recover a deleted note
+
+Drafts outlive the notes they belong to. The command **Recover a deleted note…** lists the notes that no longer exist but still have drafts, newest first. For each one choose a draft (the latest is first) and **Restore where it was** (the folders are recreated) or **Restore to Recovered** (a *Recovered* folder at the top of the vault). A note is never overwritten: if something now sits at the old path, the restored note goes to *Recovered*. Restoring at the old path means the note's drafts are attached to it again.
+
+Only notes in your writing folders have drafts, and automatic drafts are dropped after the number of days in the settings (the latest draft of a note is always kept).
+
 ## Where drafts live
 
 - One JSON file per note in **`.authors-toolbox/drafts`** at the root of your vault, named after the note plus a short hash of its path.

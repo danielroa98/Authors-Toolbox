@@ -258,3 +258,40 @@ test("revision mode in the plugin", async (t) => {
     assert.equal((await plugin.revision.store.list("Stories/El faro.md")).length, n);
   });
 });
+
+/* ---------- 1.13.2: recover a deleted note ---------- */
+
+test("deleted notes with drafts are found and can be put back", async () => {
+  const R = T.revRecover;
+  const df = (path, ...times) => ({ version: 1, path, drafts: times.map((t, k) => ({ id: "d" + k, name: "Draft " + k, created: t, words: 10 * (k + 1), text: `text ${path} ${k}` })) });
+  const files = [df("A/Gone.md", 100, 300), df("A/Here.md", 500), df("B/Older.md", 50), { version: 1, path: "C/Empty.md", drafts: [] }];
+  const list = R.recoverable(files, (p) => p === "A/Here.md");
+  assert.deepEqual(list.map((x) => x.path), ["A/Gone.md", "B/Older.md"], "existing and empty notes are left out, newest drafts first");
+  assert.deepEqual(list[0].drafts.map((d) => d.created), [300, 100], "newest draft first");
+  assert.equal(list[0].name, "Gone");
+  assert.equal(R.recoveredPath("My: story?", () => false), "Recovered/My story .md".replace(" .md", ".md"));
+  const taken = new Set(["Recovered/Story.md", "Recovered/Story (2).md"]);
+  assert.equal(R.recoveredPath("Story", (p) => taken.has(p)), "Recovered/Story (3).md");
+  assert.deepEqual(R.missingFolders("A/B/C.md", (f) => f === "A"), ["A/B"]);
+  assert.deepEqual(R.missingFolders("C.md", () => false), []);
+
+  // end to end: drafts of a note that was deleted
+  const { app, plugin } = await loadPlugin();
+  plugin.prefs.writingFolders = "S";
+  const path = "S/Deep/Gone.md";
+  await plugin.revision.store.add(path, "---\ntype: story\n---\nthe lost text", 3, { name: "Before deleting" });
+  const all = await plugin.revision.store.all();
+  const found = R.recoverable(all, (p) => app.vault.getAbstractFileByPath(p) !== null);
+  assert.ok(found.some((x) => x.path === path));
+  const draft = found.find((x) => x.path === path).drafts[0];
+  const back = await plugin.revision.restoreNote(path, "Gone", draft, false);
+  assert.equal(back, path);
+  assert.equal(app.files[path], "---\ntype: story\n---\nthe lost text");
+  // a second restore never overwrites what is there now: it goes to Recovered/
+  const again = await plugin.revision.restoreNote(path, "Gone", draft, false);
+  assert.equal(again, "Recovered/Gone.md");
+  const third = await plugin.revision.restoreNote(path, "Gone", draft, true);
+  assert.equal(third, "Recovered/Gone (2).md");
+  // the window opens, with and without candidates
+  await plugin.revision.recover();
+});

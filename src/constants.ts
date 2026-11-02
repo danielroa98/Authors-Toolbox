@@ -18,8 +18,8 @@ export const VIEW_WRITING = "authors-toolbox-writing";
 export type ImageAlign = "none" | "center" | "left" | "right";
 export type CheckScope = "selection" | "section" | "note";
 
-/** Words written in one note on one day: s = count at the start of the day, l = latest count. */
-export interface DailyEntry { s: number; l: number }
+/** Words written in one note on one day: s = count at the start of the day, l = latest count, r = words revised (the smaller of words added and words cut since the day's first draft). */
+export interface DailyEntry { s: number; l: number; r?: number }
 /** daily[YYYY-MM-DD][notePath] */
 export type DailyLog = Record<string, Record<string, DailyEntry>>;
 
@@ -76,6 +76,8 @@ export interface ToolboxPrefs {
   exportKeepJustify: boolean;
   exportSceneBreak: "#" | "* * *" | "—" | "blank";
   exportCoverPage: boolean;
+  /** A table of contents page in PDF and Word exports. */
+  exportToc: boolean;
   exportPresets: Record<string, ExportPreset>;
   /** Count every line as a paragraph in the statistics. */
   linesAsParagraphs: boolean;
@@ -113,6 +115,14 @@ export interface ToolboxPrefs {
   showNextDeadline: boolean;
   /** Last day the opening notice was shown (so it appears once a day). */
   noticeDay: string;
+  // goals and revision days
+  /** Words to write each week and each month; 0 = no goal. */
+  weeklyGoal: number;
+  monthlyGoal: number;
+  /** One line per genre, "genre: words per month". */
+  genreGoals: string;
+  /** Days of revising (as many revised words as the daily goal, or any when there is none) keep a streak going. */
+  revisionStreak: boolean;
   // poetry
   /** Number every fifth line of verse, in the editor and in exports. */
   poemLineNumbers: boolean;
@@ -134,11 +144,12 @@ export const DEFAULTS: ToolboxPrefs = {
   // stories
   autoRaya: true, storyFolders: "",
   // manuscript export
-  exportLayout: "manuscript", exportFormats: "docx,pdf", exportKeepJustify: false, exportSceneBreak: "#", exportCoverPage: false,
+  exportLayout: "manuscript", exportFormats: "docx,pdf", exportKeepJustify: false, exportSceneBreak: "#", exportCoverPage: false, exportToc: false,
   exportPresets: {}, linesAsParagraphs: false,
   dailyGoal: 0, writingFolders: "", sprintMinutes: 25, sprintTarget: 500, sprints: [], habitsRange: "30", exportFont: "times", exportSpacing: "2", exportPage: "letter",
   exportContact: "", exportPseudonym: "", exportChapterBreaks: false,
   autoDrafts: true, autoDraftDays: 30, draftsFolder: ".authors-toolbox/drafts", revisionShow: "changes",
   contestsFolder: "", submissionsFolder: ".authors-toolbox/submissions", noticeDays: 14, showNextDeadline: true, noticeDay: "",
+  weeklyGoal: 0, monthlyGoal: 0, genreGoals: "", revisionStreak: false,
   poemLineNumbers: false, poemMeterMarks: true,
 };

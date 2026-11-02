@@ -9,7 +9,8 @@ import { dayKey } from "../habits/log";
 import { compareTexts, notePars } from "./diff";
 import type { Comparison, ParaOp } from "./diff";
 import { setRevisionBase, revisionBaseField } from "./editor";
-import { ConfirmModal, DraftModal, GoalModal } from "./modals";
+import { ConfirmModal, DraftModal, GoalModal, RecoverModal } from "./modals";
+import { missingFolders, recoverable, recoveredPath } from "./recover";
 import { DraftStore, draftWhen } from "./store";
 import type { Draft, DraftFile } from "./store";
 import { trackedManuscript } from "./tracked";
@@ -147,6 +148,72 @@ export class Revision {
     }
     await this.store.pruneAuto(path, Math.max(1, s.autoDraftDays));
     if (this.loaded.has(path) || this.views().some((v) => v.path === path)) await this.changed(path);
+  }
+
+  /* ---------- deleted notes ---------- */
+
+  /** Offer the notes that were deleted but still have drafts, to be put back. */
+  async recover(): Promise<void> {
+    const vault = this.app.vault;
+    const notes = recoverable(await this.store.all(), (p) => vault.getAbstractFileByPath(p) !== null);
+    new RecoverModal(this.app, { notes, restore: (n, d, toRecovered) => this.restoreNote(n.path, n.name, d, toRecovered) }).open();
+  }
+
+  /** Write a draft back as a note: at its old path (folders recreated), or in `Recovered/`. Returns the path, or null when it failed. */
+  async restoreNote(path: string, name: string, draft: Draft, toRecovered: boolean): Promise<string | null> {
+    const vault = this.app.vault;
+    const taken = (p: string) => vault.getAbstractFileByPath(p) !== null;
+    let target = toRecovered ? recoveredPath(name, taken) : path;
+    // the old path may have been taken by a new note since: never overwrite it
+    if (taken(target)) target = recoveredPath(name, taken);
+    try {
+      for (const folder of missingFolders(target, taken)) await vault.createFolder(folder);
+      const f = await vault.create(target, draft.text);
+      new Notice(`Recovered “${name}” as ${target}.`, 8000);
+      await this.app.workspace.getLeaf(false).openFile(f);
+      return target;
+    } catch (e) {
+      console.error("Authors Toolbox:", e);
+      new Notice("Couldn't recover the note: " + (e instanceof Error ? e.message : String(e)));
+      return null;
+    }
+  }
+
+  /* ---------- revised words ---------- */
+
+  private reviseTimers = new Map<string, number>();
+
+  /** Notes bigger than this are not compared (a diff of a whole novel on every pause would be slow). */
+  static readonly REVISE_MAX_WORDS = 150000;
+
+  /** After a pause in typing, work out how many words were revised in this note today. */
+  trackRevised(path: string, text: string): void {
+    if (!this.plugin.prefs.autoDrafts || !this.plugin.isWritingPath(path)) return;
+    window.clearTimeout(this.reviseTimers.get(path));
+    this.reviseTimers.set(path, window.setTimeout(() => { this.reviseTimers.delete(path); void this.computeRevised(path, text); }, 4000));
+  }
+
+  /** The text the note had at the start of today: the day's automatic draft, or the last draft before today when nothing changed since. */
+  async dayStart(path: string): Promise<Draft | null> {
+    const drafts = await this.store.list(path);
+    const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+    const today = drafts.find((d) => d.created >= midnight.getTime() && d.auto && d.name.startsWith("Start of"));
+    if (today) return today;
+    const before = drafts.filter((d) => d.created < midnight.getTime());
+    return before.length ? before[before.length - 1] : null;
+  }
+
+  /** Revised words today = the smaller of the words added and the words cut since the day's first draft. */
+  async computeRevised(path: string, text: string): Promise<number> {
+    const key = dayKey(new Date());
+    const entry = this.plugin.prefs.daily?.[key]?.[path];
+    if (!entry || bodyWords(text) > Revision.REVISE_MAX_WORDS) return 0;
+    const base = await this.dayStart(path);
+    if (!base) return 0;
+    const st = compareTexts(base.text, text).stats;
+    const r = Math.min(st.added, st.removed);
+    if ((entry.r ?? 0) !== r) { if (r > 0) entry.r = r; else delete entry.r; this.plugin.saveSettingsSoon(); }
+    return r;
   }
 
   async rename(from: string, to: string): Promise<void> {

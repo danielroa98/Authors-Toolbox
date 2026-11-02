@@ -1,7 +1,7 @@
 {
   "id": "authors-toolbox",
   "name": "Authors Toolbox",
-  "version": "1.13.1",
+  "version": "1.13.2",
   "minAppVersion": "1.7.2",
   "description": "Write fiction, poetry and screenplays: writing panel with stats and style insights, English and Spanish grammar checks, verse metrics, drafts and revision, Fountain scripts, Word/PDF/EPUB export and Substack posts.",
   "author": "Daniel Roa",

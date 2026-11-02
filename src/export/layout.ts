@@ -1,6 +1,6 @@
 import { WIDTHS } from "./widths";
-import { breakText, justifies, labels, roundedWords, titleLines } from "./manuscript";
-import type { ExportOptions, Manuscript, Run } from "./manuscript";
+import { breakText, justifies, labels, roundedWords, titleLines, tocEntries } from "./manuscript";
+import type { Block, ExportOptions, Manuscript, Run } from "./manuscript";
 
 /* ======================================================================
    PAGE LAYOUT — wraps the manuscript into pages and lines using the metrics of the
@@ -17,6 +17,8 @@ export interface PageLayout {
   width: number; height: number; size: number;
   fonts: Record<FontKey, string>;
   pages: Page[];
+  /** Page number of each table-of-contents entry (empty without a table of contents). */
+  toc: number[];
 }
 
 export const PAGE_PT = { letter: { w: 612, h: 792 }, a4: { w: 595.28, h: 841.89 } } as const;
@@ -166,12 +168,24 @@ export function layoutManuscript(ms: Manuscript, o: ExportOptions): PageLayout {
     y += singleH;
     for (const line of o.contact.split("\n").map((x) => x.trim()).filter(Boolean)) paragraph(plain(line), { align: "left", height: singleH });
   }
-  if (o.coverPage) {
+  const entries = o.toc ? tocEntries(ms) : [];
+  const tocH = singleH * 1.6;
+  const tocFirst = Math.floor((bottom - MARGIN) / tocH) - 3, tocRest = Math.floor((bottom - MARGIN) / tocH);
+  const tocPages = entries.length ? 1 + Math.max(0, Math.ceil((entries.length - tocFirst) / tocRest)) : 0;
+  const headPage = new Map<Block, number>();
+  let tocStart = 0;
+  if (o.coverPage || entries.length) {
     // title block in the middle of its own page; the text starts on page 2
     y = Math.max(y + lineH, H / 2 - 2 * lineH);
     titleBlock();
     if (contest) paragraph(plain(count), { align: "center" });
     newPage();
+    if (tocPages) {
+      // reserve the pages of the table of contents; it is filled in once the headings have found their pages
+      tocStart = pages.length - 1;
+      for (let k = 1; k < tocPages; k++) pages.push({ lines: [] });
+      newPage();
+    }
   } else {
     // title one blank line below the name block (not halfway down the page)
     if (!contest) y += lineH;
@@ -202,6 +216,7 @@ export function layoutManuscript(ms: Manuscript, o: ExportOptions): PageLayout {
         if (breakBefore && started && page().lines.length) newPage();
         if (b.chapter && started) y += lineH;   // chapters start a little lower on the page
         paragraph(b.runs.map((r) => ({ ...r, b: true })), { align: b.align === "justify" ? "center" : b.align, keepWithNext: true });
+        headPage.set(b, pages.length);
         if (b.chapter) y += lineH / 2;
         started = true;
         break;
@@ -225,7 +240,30 @@ export function layoutManuscript(ms: Manuscript, o: ExportOptions): PageLayout {
   }
   paragraph(plain(L.end), { align: "center" });
 
-  return { width: W, height: H, size: SIZE, fonts, pages };
+  // ---- table of contents ----
+  const toc = entries.map((e) => headPage.get(e.block) ?? 0);
+  if (tocPages) {
+    const dotW = textWidth(".", fonts.r, SIZE);
+    const hw = textWidth(L.contents, fonts.b, SIZE);
+    pages[tocStart].lines.push({ y: MARGIN, wordSpace: 0, segments: [{ text: L.contents, font: "b", x: (W - hw) / 2, width: hw }] });
+    let pi = tocStart, yy = MARGIN + tocH * 2, cap = tocFirst;
+    entries.forEach((e, k) => {
+      if (cap <= 0) { pi++; yy = MARGIN; cap = tocRest; }
+      const num = String(toc[k]), nw = textWidth(num, fonts.r, SIZE);
+      let title = e.title;
+      const room = textW - nw - 24;
+      while (title.length > 1 && textWidth(title, fonts.r, SIZE) > room) title = title.slice(0, -2) + "…";
+      const tw = textWidth(title, fonts.r, SIZE);
+      const dots = Math.max(0, Math.floor((textW - tw - nw - 16) / dotW));
+      const segs: Segment[] = [{ text: title, font: "r", x: MARGIN, width: tw }];
+      if (dots > 2) segs.push({ text: ".".repeat(dots), font: "r", x: W - MARGIN - nw - 8 - dots * dotW, width: dots * dotW });
+      segs.push({ text: num, font: "r", x: W - MARGIN - nw, width: nw });
+      pages[pi].lines.push({ y: yy, wordSpace: 0, segments: segs });
+      yy += tocH; cap--;
+    });
+  }
+
+  return { width: W, height: H, size: SIZE, fonts, pages, toc };
 }
 
 /** Running header (standard manuscript, page 2 on) or page-number footer (contest). */

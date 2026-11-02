@@ -85,6 +85,7 @@ function revisionCommands(p: AuthorsToolbox): void {
   p.addCommand({ id: "revision-open", name: t("cmd.revision-open"), icon: "git-compare", checkCallback: mdFile(p, (f) => { void p.revision.open(f); }) });
   p.addCommand({ id: "revision-marks", name: t("cmd.revision-marks"), icon: "diff", checkCallback: mdFile(p, (f) => { void p.revision.toggleMarks(f.path); }) });
   p.addCommand({ id: "revision-word", name: t("cmd.revision-word"), icon: "file-diff", checkCallback: mdFile(p, (f) => { void p.revision.exportTracked(f.path); }) });
+  p.addCommand({ id: "draft-recover", name: t("cmd.draft-recover"), icon: "archive-restore", callback: () => { void p.revision.recover(); } });
   p.addCommand({ id: "revision-goal", name: t("cmd.revision-goal"), icon: "target", checkCallback: mdFile(p, (f) => p.revision.setGoal(f.path)) });
 }
 

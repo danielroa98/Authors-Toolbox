@@ -50,7 +50,7 @@ function prefs() {
   for (let n = 120; n >= 1; n--) {
     if (rnd() < 0.18 && n !== 1 && n > 12) continue;
     const day = {}; const k = 1 + Math.floor(rnd() * 2);
-    for (let i = 0; i < k; i++) { const w = works[Math.floor(rnd() * works.length)]; const s = 1000 + Math.floor(rnd() * 500); day[w] = { s, l: s + 150 + Math.floor(rnd() * 650) }; }
+    for (let i = 0; i < k; i++) { const w = works[Math.floor(rnd() * works.length)]; const s = 1000 + Math.floor(rnd() * 500); day[w] = { s, l: s + 150 + Math.floor(rnd() * 650) }; if (n % 3 === 0) day[w].r = 90 + Math.floor(rnd() * 300); }
     daily[ago(n)] = day;
   }
   daily[ago(0)] = { [P.story]: { s: 380, l: 620 } };
@@ -58,7 +58,7 @@ function prefs() {
   return {
     panelAutoOpened: true, authorName: "Sample Author", exportContact: "author@example.com\nMexico City", exportPseudonym: "The Navigator",
     ltConsent: true, dailyGoal: 500, writingFolders: "Writing", storyFolders: "Writing/Stories", scriptsFolder: "Writing/Scripts",
-    daily, sprints, crutchEn: "", panelTab: "overview",
+    daily, sprints, crutchEn: "", panelTab: "overview", weeklyGoal: 3500, monthlyGoal: 14000, genreGoals: "horror: 4000\nmystery: 3000",
   };
 }
 

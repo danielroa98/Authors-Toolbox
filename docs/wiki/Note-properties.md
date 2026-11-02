@@ -26,6 +26,7 @@ status: draft
 | `cssclasses` | `poem` / `screenplay` | Another way to turn on poetry or screenplay layout. |
 | `lang` | `es`, `en`, `en-US`, `en-GB` | The language of the note for statistics, readability, style rules, the grammar check, hyphenation and export labels (*FIN* / *END*). Set it from the panel's language menu. |
 | `meter` | a number, a line name or a form | Poems: lines more than one syllable away from it are flagged ([Poetry](Poetry#meter-target)). |
+| `cover` | a path or a link to a JPEG or PNG | The default cover image when the note (or an anthology note) is exported to [EPUB](Manuscript-export#epub-cover). |
 | `genre` (or `genres`, `género`) | one value or a list | Genres in [writing habits](Writing-habits#genres-what-you-write-most). |
 | `anthology` | a link or a list of links | The project(s) the work belongs to, for project export and the habits breakdown. |
 | `order` | a number | Position of the note in a project export. Then `date_created`, then name. |

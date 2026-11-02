@@ -116,7 +116,7 @@ export function habitSummary(plugin: AuthorsToolbox): { goal: number; today: num
   const today = dayKey(new Date());
   let t = 0;
   for (const e of Object.values(log[today] ?? {})) t += Math.max(0, e.l - e.s);
-  const st = streaks(log, today, plugin.prefs.dailyGoal);
+  const st = streaks(log, today, plugin.prefs.dailyGoal, plugin.prefs.revisionStreak);
   return { goal: plugin.prefs.dailyGoal, today: t, streak: st.current, todayDone: st.todayDone };
 }
 

@@ -5,6 +5,7 @@ const { M, T, loadPlugin } = require("./support/helpers.cjs");
 
 after(M.teardown);
 const L = T.habitsLog;
+const D = T.revDiff;
 const key = (d) => L.dayKey(d);
 const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return key(d); };
 
@@ -74,4 +75,88 @@ test("daily goal, streaks, sprints and the dashboard", async () => {
   assert.match(txt, /10 days/);
   assert.equal(view.contentEl.querySelectorAll(".at-h-bar").length, 30);
   assert.match(txt, /1 sprint/);
+});
+
+/* ---------- 1.13.2: revised words, goals, heatmap ---------- */
+
+test("revised words, goals, streaks with revision days, and the heatmap steps", () => {
+  const log = {
+    "2026-10-12": { "a.md": { s: 0, l: 500 } },
+    "2026-10-13": { "a.md": { s: 500, l: 500, r: 320 } },
+    "2026-10-14": { "a.md": { s: 500, l: 560, r: 100 }, "b.md": { s: 0, l: 0, r: 40 } },
+  };
+  assert.equal(L.revisedOn(log, "2026-10-14"), 140);
+  const t = L.totals(log, "2026-10-14");
+  assert.equal(t.revisedToday, 140); assert.equal(t.revisedWeek, 460); assert.equal(t.week, 560);
+  const d = L.series(log, "2026-10-14", 3, false);
+  assert.deepEqual(d.map((x) => x.revised), [0, 320, 140]);
+  assert.deepEqual(L.series(log, "2026-10-14", 3, true).map((x) => [x.words, x.revised]), [[560, 460]]);
+  // a day of revising only keeps the streak when the option is on, and only when it reaches the goal
+  assert.equal(L.streaks(log, "2026-10-14", 300).current, 0, "13 Oct wrote nothing; 14 Oct wrote 60");
+  assert.equal(L.streaks(log, "2026-10-14", 300, true).current, 2, "13 Oct revised 320 words, 12 Oct wrote 500");
+  assert.equal(L.streaks(log, "2026-10-14", 400, true).current, 0, "320 revised words do not reach a goal of 400");
+  assert.equal(L.streaks(log, "2026-10-14", 100).current, 0);
+  const keep = { ...log, "2026-10-14": { "a.md": { s: 560, l: 700 } } };
+  assert.equal(L.streaks(keep, "2026-10-14", 100).current, 1);
+  assert.equal(L.streaks(keep, "2026-10-14", 100, true).current, 3, "12th wrote 500, 13th revised 320, 14th wrote 140");
+  assert.equal(L.streaks(keep, "2026-10-14", 100, false).current, 1);
+
+  const goals = L.parseGenreGoals("Horror: 5000\nciencia ficción = 3.000\nnonsense\nromance: 0");
+  assert.equal(goals.size, 2);
+  assert.equal(goals.get(L.foldName("Ciencia Ficción")).words, 3000);
+  assert.deepEqual(L.progress(750, 1000), { done: 750, goal: 1000, pct: 75 });
+  assert.equal(L.progress(5, 0).pct, 0);
+
+  const steps = L.heatSteps(300, 900);
+  assert.deepEqual(steps, [1, 150, 300, 450]);
+  assert.deepEqual([0, 1, 149, 150, 299, 300, 449, 450, 2000].map((w) => L.heatLevel(w, steps)), [0, 1, 1, 2, 2, 3, 3, 4, 4]);
+  const open = L.heatSteps(0, 1000);
+  assert.equal(L.heatLevel(1, open), 1); assert.equal(L.heatLevel(1000, open), 4);
+  const cal = L.calendarWeeks(log, "2026-10-14", 3);
+  assert.equal(cal.length, 3); assert.ok(cal.every((c) => c.length === 7));
+  assert.equal(cal[2][0].key, "2026-10-12");
+  assert.equal(cal[2][3].words, -1, "days after today are empty");
+  assert.equal(cal[2][2].words, 60);
+});
+
+test("revised words come from the day's first draft, and show up on the dashboard", async () => {
+  const { app, plugin } = await loadPlugin();
+  plugin.prefs.writingFolders = "S";
+  const path = "S/Revised.md";
+  const before = "---\ntype: story\n---\n" + ["Uno dos tres cuatro cinco seis siete ocho.", "Nueve diez once doce trece catorce quince dieciséis.", "Diecisiete dieciocho diecinueve veinte veintiuno veintidós."].join("\n\n") + "\n";
+  // the day's first draft: an automatic "Start of" draft made now
+  await plugin.revision.store.add(path, before, 24, { name: "Start of today", auto: true });
+  const after = before.replace("Nueve diez once doce trece catorce quince dieciséis.", "Nueve diez once.")
+    + "\nUna frase nueva escrita hoy con bastantes palabras para contar aquí mismo.\n";
+  plugin.trackDaily(path, 40);
+  plugin.prefs.daily[L.dayKey(new Date())][path] = { s: 24, l: 31 };
+  const r = await plugin.revision.computeRevised(path, after);
+  assert.ok(r > 0, "something was cut and something added");
+  assert.equal(plugin.prefs.daily[L.dayKey(new Date())][path].r, r);
+  const st = D.compareTexts(before, after).stats;
+  assert.equal(r, Math.min(st.added, st.removed));
+  // untouched text revises nothing
+  assert.equal(await plugin.revision.computeRevised(path, before), 0);
+  assert.equal(plugin.prefs.daily[L.dayKey(new Date())][path].r, undefined);
+  // too big to compare: skipped
+  assert.equal(await plugin.revision.computeRevised(path, "palabra ".repeat(160000)), 0);
+
+  // dashboard: tile, second series, goals, heatmap
+  plugin.prefs.daily[L.dayKey(new Date())][path] = { s: 24, l: 31, r };
+  plugin.prefs.daily[ago(1)] = { [path]: { s: 0, l: 900, r: 20 } };
+  plugin.prefs.dailyGoal = 300; plugin.prefs.weeklyGoal = 2000; plugin.prefs.monthlyGoal = 5000;
+  plugin.prefs.genreGoals = "Terror: 1000";
+  plugin.writingFiles = () => [];
+  const view = new T.HabitsView({ app }, plugin);
+  await view.onOpen();
+  const txt = view.contentEl.textContent;
+  assert.match(txt, /Revised today/);
+  assert.match(txt, /Written/); assert.match(txt, /Revised/);
+  assert.match(txt, /This week/); assert.match(txt, /of 2,000|\/ 2,000/);
+  assert.match(txt, /\/ 5,000/);
+  assert.equal(view.contentEl.querySelectorAll(".at-h-bar.is-rev").length, 30);
+  assert.ok(view.contentEl.querySelectorAll(".at-heat-cell").length >= 53 * 7);
+  assert.ok(view.contentEl.querySelectorAll(".at-heat-cell.lv4").length >= 1);
+  assert.match(view.contentEl.querySelector(".at-heat-legend").textContent, /1\+.*150\+.*300\+.*450\+/s);
+  assert.match(txt, /Calendar/);
 });

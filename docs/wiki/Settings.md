@@ -38,6 +38,10 @@ All options are in **Settings → Authors Toolbox**. On Obsidian 1.13 and later 
 | Setting | Default | What it does |
 |---|---|---|
 | **Daily word goal** | 0 (none) | Words to write each day, across all notes. Streaks count the days that reach it (any writing when it's 0). |
+| **Weekly word goal** | 0 (none) | Words from Monday to Sunday. Streaks keep following the daily goal. |
+| **Monthly word goal** | 0 (none) | Words each calendar month. |
+| **Goals per genre** | — | One line per genre, “horror: 5000”: words per month. |
+| **Count revision days toward the streak** | Off | A day that reaches the daily goal in revised words keeps the streak going. |
 | **Writing folders** | — | Folders with your works, one per line, for the genre, form and project breakdowns. Empty: the story folders and the scripts folder. |
 | **Default sprint length (minutes)** | 25 |  |
 | **Default sprint word target** | 500 | Leave at zero for no target. |
@@ -76,6 +80,7 @@ All options are in **Settings → Authors Toolbox**. On Obsidian 1.13 and later 
 | **Keep justified paragraphs** | Off | Paragraphs marked as justified stay justified in the standard layout too. The contest layout always keeps them. |
 | **Scene-break symbol** | `#` | Options: #, * * *, —, Blank line. |
 | **Cover page** | Off | Title on a page of its own; the text starts on page 2. |
+| **Table of contents** | Off | A contents page after the title page in PDF and Word. The title then has its own page. |
 
 ## Screenplays
 

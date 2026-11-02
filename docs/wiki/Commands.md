@@ -73,3 +73,4 @@ Every command is in the command palette (Ctrl/Cmd + P) under **Authors Toolbox**
 | Show or hide changes since the last draft in the editor | Revise tab, revision page | |
 | Export the changes since the last draft with tracked changes (.docx) | revision page | |
 | Set a revision goal for this note… | Revise tab, revision page | |
+| Recover a deleted note… | | Notes that were deleted but still have drafts |

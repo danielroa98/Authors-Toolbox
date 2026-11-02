@@ -81,6 +81,10 @@ const GROUPS: Group[] = [
     heading: "Writing habits",
     fields: [
       { key: "dailyGoal", kind: "number", name: "Daily word goal", desc: "Words to write each day, across all notes. Streaks count the days that reach it (any writing when it's 0).", allowZero: true },
+      { key: "weeklyGoal", kind: "number", name: "Weekly word goal", desc: "Words to write from Monday to Sunday. Streaks keep following the daily goal.", allowZero: true },
+      { key: "monthlyGoal", kind: "number", name: "Monthly word goal", desc: "Words to write each calendar month.", allowZero: true },
+      { key: "genreGoals", kind: "textarea", name: "Goals per genre", desc: "One line per genre with the words you want to write in it each month, for example “horror: 5000”." },
+      { key: "revisionStreak", kind: "toggle", name: "Count revision days toward the streak", desc: "A day of revising keeps the streak going when it reaches the daily goal in revised words (any revision when there is no goal). Revised words are the smaller of the words added and the words cut in a note since its first draft of the day." },
       { key: "writingFolders", kind: "textarea", name: "Writing folders", desc: "Folders with your works, one per line, for the genre, form and project breakdowns. Empty: the story folders and the scripts folder." },
       { key: "sprintMinutes", kind: "number", name: "Default sprint length (minutes)", fallback: 25 },
       { key: "sprintTarget", kind: "number", name: "Default sprint word target", desc: "Leave at zero for no target.", allowZero: true },
@@ -116,6 +120,7 @@ const GROUPS: Group[] = [
       { key: "exportKeepJustify", kind: "toggle", name: "Keep justified paragraphs", desc: "Paragraphs marked as justified stay justified in the standard layout too. The contest layout always keeps them." },
       { key: "exportSceneBreak", kind: "dropdown", name: "Scene-break symbol", options: { "#": "#", "* * *": "* * *", "—": "—", blank: "Blank line" } },
       { key: "exportCoverPage", kind: "toggle", name: "Cover page", desc: "Title on a page of its own; the text starts on page 2." },
+      { key: "exportToc", kind: "toggle", name: "Table of contents", desc: "A contents page after the title page in PDF and Word, with the chapters of a project or the top-level headings of a story. The title then has its own page. The EPUB always has a table of contents." },
     ],
   },
   {

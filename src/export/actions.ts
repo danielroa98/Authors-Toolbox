@@ -23,7 +23,7 @@ export async function exportManuscript(plugin: AuthorsToolbox, file?: TFile, con
   new ExportManuscriptModal(plugin.app, plugin, {
     ms, folder: f.parent?.path ?? "", baseName: f.basename, lang: plugin.langOf(f, text),
     pseudonym: typeof fm.pseudonym === "string" ? fm.pseudonym : undefined,
-    path: f.path, raw: text, contest,
+    path: f.path, raw: text, contest, cover: fmText(fm.cover) || undefined,
   }).open();
 }
 
@@ -74,7 +74,7 @@ export async function exportProject(plugin: AuthorsToolbox, source: TFile | TFol
   const kind = lang === "es" ? (entries.length === 1 ? "texto" : "textos") : (entries.length === 1 ? "note" : "notes");
   new ExportManuscriptModal(plugin.app, plugin, {
     ms, folder: source instanceof TFile ? source.parent?.path ?? "" : source.path, baseName: title, lang,
-    pseudonym: typeof fm.pseudonym === "string" ? fm.pseudonym : undefined, note: `${entries.length} ${kind}`,
+    pseudonym: typeof fm.pseudonym === "string" ? fm.pseudonym : undefined, note: `${entries.length} ${kind}`, cover: fmText(fm.cover) || undefined,
   }).open();
 }
 

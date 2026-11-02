@@ -19,10 +19,25 @@ For each note and each day, the plugin remembers the word count the first time i
 
 About **13 months** of history are kept (400 days) in the plugin's settings, and renaming a note keeps its history.
 
+### Revised words
+
+Revising is work too, and it often shrinks the word count. **Revised words** measure it: for each note, the **smaller of the words added and the words cut** since the day's first draft (the automatic daily draft of [Revision mode](Revision-mode)). Rewriting a paragraph, 80 words out and 70 in, counts 70; adding a page without cutting anything counts none.
+
+- The words-per-day chart gets a second, grey bar for revised words (with a *Written / Revised* key), and a **Revised today** tile appears once you have revised something.
+- It works for notes in your writing folders, once the note has a draft from today (or from before today, when it hasn't changed since). Very long notes (over about 150,000 words) are not compared.
+- It never changes **words written**.
+- **Settings → Writing habits → Count revision days toward the streak** (off by default): a day that reaches the daily goal in revised words keeps the streak going, as writing would.
+
 ### Goals and streaks
 
 - **Daily goal** (Settings → Writing habits) is a number of words across all notes. A **streak** counts consecutive days that reach it; with no goal, any writing counts. Today doesn't break the streak until it's over.
+- **Weekly and monthly goals** (Settings → Writing habits) show a progress bar under the tiles: words this week (Monday to Sunday) or this month, the share reached and how many are left. Streaks keep following the daily goal.
+- **Goals per genre:** one line per genre in *Goals per genre* (`horror: 5000`), words per month. The dashboard shows each genre's progress this month. Names are matched without regard to case or accents.
 - A note's own **word goal** (`word_goal` property) is shown in the [Stats tab](Writing-panel#stats).
+
+## Calendar
+
+A year of days as a grid (columns are weeks, Monday at the top), darker the more you wrote. The legend gives the word counts where each of the four darker steps starts: with a daily goal, half the goal, the goal and one and a half times the goal; without one, quarters of your best day. Hover a square for the date and the words. On a narrow pane (a phone, a split view) the grid shows the last 13 weeks.
 
 ## Writing sprints
 

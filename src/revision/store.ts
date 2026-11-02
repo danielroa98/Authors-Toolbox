@@ -70,6 +70,9 @@ export class DraftStore {
   load(path: string): Promise<DraftFile> { return this.files.load(path); }
   save(df: DraftFile): Promise<void> { return this.files.save(df); }
 
+  /** Every note that has drafts (for recovering deleted notes). */
+  all(): Promise<DraftFile[]> { return this.files.all(); }
+
   async list(path: string): Promise<Draft[]> { return (await this.load(path)).drafts; }
 
   async latest(path: string): Promise<Draft | null> { const d = await this.list(path); return d.length ? d[d.length - 1] : null; }

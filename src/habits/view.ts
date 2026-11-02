@@ -1,8 +1,9 @@
 import { ItemView, TFile, TFolder, setIcon } from "obsidian";
 import type { WorkspaceLeaf } from "obsidian";
+import type { DailyLog } from "../constants";
 import { proseMap, words } from "../text/analysis";
 import { NO_GENRE, formOf, genresOf, projectsOf } from "./genres";
-import { addDays, dayKey, series, streaks, totals, wordsByGroup } from "./log";
+import { addDays, calendarWeeks, dayKey, foldName, heatLevel, heatSteps, parseGenreGoals, progress, series, streaks, totals, wordsByGroup } from "./log";
 import { fmtClock, sprintWords } from "./sprint";
 import { watchWidth } from "../view/helpers";
 import type AuthorsToolbox from "../main";
@@ -93,7 +94,7 @@ export class HabitsView extends ItemView {
 
     // tiles
     const t = totals(log, today);
-    const st = streaks(log, today, s.dailyGoal);
+    const st = streaks(log, today, s.dailyGoal, s.revisionStreak);
     const grid = el.createDiv({ cls: "at-grid at-h-grid" });
     const tile = (label: string, value: string, hint?: string) => {
       const d = grid.createDiv({ cls: "at-tile" });
@@ -107,24 +108,39 @@ export class HabitsView extends ItemView {
     tile("This week", fmt(t.week));
     tile("This month", fmt(t.month));
     tile("Writing days", fmt(t.days), "Days with any writing in the recorded history");
+    const anyRevised = t.revisedMonth > 0 || series(log, today, 90, false).some((d) => d.revised > 0);
+    if (anyRevised) tile("Revised today", fmt(t.revisedToday), "Words revised: the smaller of the words added and the words cut in a note since its first draft of the day");
     if (!s.dailyGoal) el.createDiv({ cls: "at-hint", text: "Set a daily word goal in the settings to track streaks against it." });
+    this.renderGoals(el, t.week, t.month);
 
     // chart
     const weekly = range === 365;
     const data = series(log, today, range, weekly);
     const sec = this.section(el, weekly ? "Words per week" : "Words per day");
-    const max = Math.max(1, ...data.map((d) => d.words), weekly ? 0 : s.dailyGoal);
+    const hasRev = data.some((d) => d.revised > 0);
+    const max = Math.max(1, ...data.map((d) => Math.max(d.words, d.revised)), weekly ? 0 : s.dailyGoal);
     const chart = sec.createDiv({ cls: "at-h-chart" });
     if (s.dailyGoal && !weekly) chart.createDiv({ cls: "at-h-goal" }).setCssProps({ "--at-h": `${(s.dailyGoal / max) * 100}%` });
     for (const d of data) {
-      const b = chart.createDiv({ cls: "at-h-bar" + (s.dailyGoal && !weekly && d.words >= s.dailyGoal ? " is-goal" : "") });
+      const holder = hasRev ? chart.createDiv({ cls: "at-h-col" }) : chart;
+      const b = holder.createDiv({ cls: "at-h-bar" + (s.dailyGoal && !weekly && d.words >= s.dailyGoal ? " is-goal" : "") });
       b.setCssProps({ "--at-h": `${Math.max(d.words ? 2 : 0, (d.words / max) * 100)}%` });
-      b.setAttr("title", `${weekly ? "Week of " : ""}${d.key}: ${fmt(d.words)} words`);
+      b.setAttr("title", `${weekly ? "Week of " : ""}${d.key}: ${fmt(d.words)} words${hasRev ? `, ${fmt(d.revised)} revised` : ""}`);
+      if (hasRev) {
+        const r = holder.createDiv({ cls: "at-h-bar is-rev" });
+        r.setCssProps({ "--at-h": `${Math.max(d.revised ? 2 : 0, (d.revised / max) * 100)}%` });
+      }
+    }
+    if (hasRev) {
+      const key = sec.createDiv({ cls: "at-h-key" });
+      key.createSpan({ cls: "at-h-key-w", text: "■ Written" });
+      key.createSpan({ cls: "at-h-key-r", text: "■ Revised" });
     }
     const axis = sec.createDiv({ cls: "at-h-axis" });
     axis.createSpan({ text: data[0]?.label ?? "" });
-    axis.createSpan({ text: `${fmt(data.reduce((a, d) => a + d.words, 0))} words in ${range} days` });
+    axis.createSpan({ text: `${fmt(data.reduce((a, d) => a + d.words, 0))} words${hasRev ? ` (${fmt(data.reduce((a, d) => a + d.revised, 0))} revised)` : ""} in ${range} days` });
     axis.createSpan({ text: data[data.length - 1]?.label ?? "" });
+    this.renderHeatmap(el, log, today, s.dailyGoal);
 
     // genres, forms, projects
     if (!this.works) {
@@ -141,6 +157,7 @@ export class HabitsView extends ItemView {
         return pick({ file: f, genres: genresOf(fm), form: formOf(fm), projects: projectsOf(fm), words: 0 });
       };
       this.renderGroups(el, "Genres", from, today, range, groupOfPath((w) => (w.genres.length ? w.genres : [NO_GENRE])), (w) => (w.genres.length ? w.genres : [NO_GENRE]), true);
+      this.renderGenreGoals(el, today, groupOfPath((w) => (w.genres.length ? w.genres : [NO_GENRE])));
       this.renderGroups(el, "Forms", from, today, range, groupOfPath((w) => [w.form]), (w) => [w.form], false);
       this.renderProjects(el, from, today, range, groupOfPath((w) => w.projects));
     }
@@ -148,6 +165,73 @@ export class HabitsView extends ItemView {
     // sprints
     this.renderSprints(el);
     el.scrollTop = scroll;
+  }
+
+  /** Weekly and monthly word goals. */
+  private renderGoals(el: HTMLElement, week: number, month: number): void {
+    const s = this.plugin.prefs;
+    const rows: [string, number, number][] = [];
+    if (s.weeklyGoal > 0) rows.push(["This week", week, s.weeklyGoal]);
+    if (s.monthlyGoal > 0) rows.push(["This month", month, s.monthlyGoal]);
+    if (!rows.length) return;
+    const sec = this.section(el, "Goals");
+    for (const [label, done, goal] of rows) {
+      const p = progress(done, goal);
+      const row = sec.createDiv({ cls: "at-h-goalrow" });
+      row.createSpan({ text: label });
+      row.createDiv({ cls: "at-bar" }).createDiv({ cls: "at-bar-fill" }).setCssProps({ "--at-pct": `${Math.min(100, p.pct)}%` });
+      row.createSpan({ cls: "at-h-num", text: `${fmt(done)} / ${fmt(goal)} (${p.pct}%)${done >= goal ? " ✓" : ` · ${fmt(goal - done)} to go`}` });
+    }
+  }
+
+  /** Goals per genre: words written in each genre this month. */
+  private renderGenreGoals(el: HTMLElement, today: string, groupsOfPath: (path: string) => string[]): void {
+    const goals = parseGenreGoals(this.plugin.prefs.genreGoals);
+    if (!goals.size) return;
+    const month = wordsByGroup(this.plugin.prefs.daily ?? {}, today.slice(0, 8) + "01", today, groupsOfPath);
+    const byFold = new Map<string, number>();
+    for (const [g, w] of month) byFold.set(foldName(g), (byFold.get(foldName(g)) ?? 0) + w);
+    const sec = this.section(el, "Genre goals this month");
+    for (const [k, g] of goals) {
+      const done = byFold.get(k) ?? 0, p = progress(done, g.words);
+      const row = sec.createDiv({ cls: "at-h-goalrow" });
+      row.createSpan({ text: g.name });
+      row.createDiv({ cls: "at-bar" }).createDiv({ cls: "at-bar-fill" }).setCssProps({ "--at-pct": `${Math.min(100, p.pct)}%` });
+      row.createSpan({ cls: "at-h-num", text: `${fmt(done)} / ${fmt(g.words)} (${p.pct}%)${done >= g.words ? " ✓" : ""}` });
+    }
+  }
+
+  /** A year of days as a grid of squares, darker the more was written, with the step values in words. */
+  private renderHeatmap(el: HTMLElement, log: DailyLog, today: string, goal: number): void {
+    const weeks = calendarWeeks(log, today, 53);
+    const best = Math.max(0, ...weeks.flat().map((d) => d.words));
+    if (best <= 0) return;
+    const steps = heatSteps(goal, best);
+    const sec = this.section(el, "Calendar", goal ? "Darker squares are days closer to, or past, your daily goal." : "Darker squares are days closer to your best day.");
+    const wrap = sec.createDiv({ cls: "at-heat" });
+    const days = wrap.createDiv({ cls: "at-heat-days" });
+    for (const d of ["Mon", "", "Wed", "", "Fri", "", ""]) days.createSpan({ text: d });
+    const grid = wrap.createDiv({ cls: "at-heat-grid" });
+    let lastMonth = "";
+    weeks.forEach((col, i) => {
+      const c = grid.createDiv({ cls: "at-heat-col" + (i < weeks.length - 40 ? " is-old" : "") });
+      const month = col[0].key.slice(0, 7);
+      const label = c.createDiv({ cls: "at-heat-month", text: month !== lastMonth ? new Date(col[0].key + "T12:00:00").toLocaleDateString(undefined, { month: "short" }) : "" });
+      if (month !== lastMonth) lastMonth = month;
+      label.setAttr("aria-hidden", "true");
+      for (const d of col) {
+        const cell = c.createDiv({ cls: d.words < 0 ? "at-heat-cell is-future" : `at-heat-cell lv${heatLevel(d.words, steps)}` });
+        if (d.words >= 0) cell.setAttr("title", `${d.key}: ${fmt(d.words)} words`);
+      }
+    });
+    const legend = sec.createDiv({ cls: "at-heat-legend" });
+    legend.createSpan({ text: "0" });
+    legend.createDiv({ cls: "at-heat-cell lv0" });
+    steps.forEach((n, k) => {
+      legend.createDiv({ cls: `at-heat-cell lv${k + 1}` });
+      legend.createSpan({ text: `${fmt(n)}+` });
+    });
+    sec.createDiv({ cls: "at-hint", text: `${weeks.flat().filter((d) => d.words > 0).length} days with writing in the last year · best day ${fmt(best)} words.` });
   }
 
   private section(el: HTMLElement, title: string, hint?: string): HTMLElement {

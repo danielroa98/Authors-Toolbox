@@ -1,6 +1,7 @@
 import { zip } from "./zip";
-import { breakText, justifies, labels, roundedWords, titleLines } from "./manuscript";
-import type { ExportOptions, Manuscript, Run } from "./manuscript";
+import { layoutManuscript } from "./layout";
+import { breakText, justifies, labels, roundedWords, titleLines, tocEntries } from "./manuscript";
+import type { Block, ExportOptions, Manuscript, Run } from "./manuscript";
 
 /* ======================================================================
    WORD (.docx) WRITER — Office Open XML built by hand, zipped without dependencies.
@@ -25,7 +26,7 @@ function run(r: Run): string {
   return track && r.ins ? `<w:ins ${revAttrs()}>${plain}</w:ins>` : plain;
 }
 
-interface ParaProps { align?: "left" | "center" | "right" | "both"; firstLine?: number; hanging?: number; left?: number; single?: boolean; before?: number; pageBreak?: boolean; keepNext?: boolean; tabRight?: number; tabLeft?: number; change?: "ins" | "del" }
+interface ParaProps { align?: "left" | "center" | "right" | "both"; firstLine?: number; hanging?: number; left?: number; single?: boolean; before?: number; pageBreak?: boolean; keepNext?: boolean; tabRight?: number; tabLeft?: number; outline?: number; change?: "ins" | "del" }
 
 function para(content: string, p: ParaProps = {}): string {
   const ppr = [
@@ -37,6 +38,7 @@ function para(content: string, p: ParaProps = {}): string {
     p.hanging ? `<w:ind w:left="${p.left ?? 0}" w:hanging="${p.hanging}"/>`
       : p.firstLine !== undefined || p.left ? `<w:ind${p.left ? ` w:left="${p.left}"` : ""} w:firstLine="${p.firstLine ?? 0}"/>` : "",
     p.align && p.align !== "left" ? `<w:jc w:val="${p.align}"/>` : "",
+    p.outline !== undefined ? `<w:outlineLvl w:val="${p.outline}"/>` : "",
     // a paragraph added or cut as a whole: its paragraph mark is a tracked change too
     track && p.change ? `<w:rPr><w:${p.change} ${revAttrs()}/></w:rPr>` : "",
   ].join("");
@@ -52,6 +54,8 @@ function bodyXml(ms: Manuscript, o: ExportOptions): string {
   const levels = ms.blocks.flatMap((b) => (b.kind === "heading" && !b.chapter ? [b.level] : []));
   const topLevel = levels.length ? Math.min(...levels) : 9;
   const poem = ms.blocks.some((b) => b.kind === "verse");
+  // headings listed in the table of contents carry an outline level, which is what Word builds the contents from
+  const inToc = new Set<Block>(o.toc ? tocEntries(ms).map((e) => e.block) : []);
   let first = true;
   for (const b of ms.blocks) {
     switch (b.kind) {
@@ -63,6 +67,7 @@ function bodyXml(ms: Manuscript, o: ExportOptions): string {
           align, firstLine: 0, keepNext: true,
           before: b.chapter && !first ? 480 : undefined,
           pageBreak: !first && (b.chapter || (o.chapterBreaks && b.level === topLevel)),
+          outline: inToc.has(b) ? 0 : undefined,
           change: b.change,
         }));
         if (b.chapter) out.push(para("", { firstLine: 0, single: true }));
@@ -102,6 +107,24 @@ function titleBlock(ms: Manuscript, o: ExportOptions, before: number): string {
   return out.join("");
 }
 
+/**
+ * A real Word table of contents: a TOC field (built from the outline levels of the headings) whose
+ * current result is already filled in, so the page shows up as soon as the file opens. The page
+ * numbers come from our own layout and are approximate; Word replaces them when the field is updated
+ * (right-click → Update field). Nothing asks to update on opening.
+ */
+function tocXml(titles: string[], pages: number[], width: number, heading: string): string {
+  const out = [para(text(heading), { align: "center", firstLine: 0, single: true }), para("", { firstLine: 0, single: true })];
+  titles.forEach((t, k) => {
+    const first = k === 0, last = k === titles.length - 1;
+    out.push(`<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${width}"/></w:tabs><w:spacing w:after="120" w:line="240" w:lineRule="auto"/></w:pPr>`
+      + (first ? '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> TOC \\o "1-1" \\h \\z \\u </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>' : "")
+      + text(t) + "<w:r><w:tab/></w:r>" + text(String(pages[k] ?? ""))
+      + (last ? '<w:r><w:fldChar w:fldCharType="end"/></w:r>' : "") + "</w:p>");
+  });
+  return out.join("");
+}
+
 const PAGE_BREAK = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
 
 export function buildDocx(ms: Manuscript, o: ExportOptions): Uint8Array {
@@ -124,9 +147,11 @@ function docxParts(ms: Manuscript, o: ExportOptions): Uint8Array {
     front = para(text(o.author.trim()) + "<w:r><w:tab/></w:r>" + text(count), { single: true, firstLine: 0, tabRight: textWidth });
     for (const line of o.contact.split("\n").map((x) => x.trim()).filter(Boolean)) front += para(text(line), { single: true, firstLine: 0 });
   }
-  if (o.coverPage) {
+  const entries = o.toc ? tocEntries(ms) : [];
+  if (o.coverPage || entries.length) {
     // title block in the middle of its own page; the text starts on page 2
     front += titleBlock(ms, o, Math.round(page.h / 2 - 2 * MARGIN - 2 * lineTwips)) + (contest ? para(text(count), { align: "center", firstLine: 0 }) : "") + PAGE_BREAK;
+    if (entries.length) front += tocXml(entries.map((e) => e.title), layoutManuscript(ms, o).toc, textWidth, L.contents) + PAGE_BREAK;
   } else {
     // title one blank line below the name block (not halfway down the page)
     front += titleBlock(ms, o, contest ? 0 : lineTwips) + para("", { firstLine: 0 });
