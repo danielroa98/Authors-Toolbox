@@ -160,10 +160,14 @@ Mark a note with `type: poem` (or `poema`, `poesía`), or add `poem` to its `css
 
 - **Layout:** every line stays a line and keeps its indentation, in the editor and in Reading view (indented lines are no longer turned into code blocks, and lines aren't merged even with "strict line breaks" on). Long lines wrap with a **hanging indent**, a blank line separates stanzas, and `%%center%%` / `%%right%%` still align a stanza.
 - **Poem tab** in the writing panel:
-  - **Syllables per line.** Spanish uses *métrica*: syllables with *sinalefa* between words, *hiato* on accented weak vowels and the *ley del acento final* (aguda +1, esdrújula −1). Hover a line to see how the count was reached. English counts are approximate.
+  - **Syllables per line.** Spanish uses *métrica*: syllables with *sinalefa* between words, *hiato* on accented weak vowels and the *ley del acento final* (aguda +1, esdrújula −1). Hover a line to see how the count was reached. English syllables come from a dictionary of common words, with an estimate for the rest.
   - **Rhyme scheme** by stanza (ABBA ABBA CDC DCD). In Spanish, consonant rhyme gets a letter and assonant rhyme a letter with ′; uppercase for *arte mayor*, lowercase for *arte menor*.
-  - **Form:** sonnet, haiku (5‑7‑5), *décima espinela*, *romance*, couplets to octaves, isometric verse or free verse.
+  - **Form:** sonnet, haiku (5‑7‑5), *décima espinela*, *romance*, villanelle, pantoum, couplets to octaves, isometric verse or free verse.
+  - **Meter target:** give the note a `meter` property (`11`, `endecasílabo`, `iambic pentameter`…) and lines more than one syllable away are flagged in the list and underlined in the editor.
+  - **English scansion:** stress patterns from a built-in dictionary of the 25,000 most frequent words name the foot (*iambic pentameter*) and list the lines that depart from it.
+  - **Sound & repetition:** refrains, repeated words and alliteration.
   - Tap a line to jump to it.
+- **Line numbers** every fifth line in the editor and in Word, PDF and EPUB exports (a setting), and styles for `> [!epigraph]` and `> [!dedication]` callouts.
 - **Export:** single-spaced lines with their indentation, a blank line between stanzas, never justified.
 
 
@@ -326,7 +330,7 @@ Everything else runs entirely on your device: statistics, style insights, outlin
 
 Ideas under consideration, roughly in order of priority. Nothing here is promised; suggestions are welcome in the issues.
 
-Recently done: the TypeScript rewrite and searchable settings (1.5.1), dialogue detection on every line (1.5.2), manuscript export with a live preview (1.6), EPUB, plain text, project export, presets and the first part of poetry mode (1.7), writing habits with sprints, streaks and genre tracking (1.8), revision mode with drafts, comparisons and tracked changes (1.9), Copy for Substack (1.10), device checks for phones and tablets (1.11), and submissions and contests (1.12).
+Recently done: the TypeScript rewrite and searchable settings (1.5.1), dialogue detection on every line (1.5.2), manuscript export with a live preview (1.6), EPUB, plain text, project export, presets and the first part of poetry mode (1.7), writing habits with sprints, streaks and genre tracking (1.8), revision mode with drafts, comparisons and tracked changes (1.9), Copy for Substack (1.10), device checks for phones and tablets (1.11), submissions and contests (1.12), and poetry tools: meter targets, scansion, sound and repetition, line numbers (1.13.1).
 
 ### Writing habits: next steps
 - **Words revised per day** in the habits dashboard, so revision days count too; recovering a deleted note from its drafts.

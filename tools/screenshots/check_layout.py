@@ -19,8 +19,8 @@ DEVICES = {
     "desktop": {"w": 1280, "h": 800, "body": "", "touch": False},
 }
 # Scenes drawn in the side panel; the others fill the main area (or are windows over it).
-PANEL = {"stats", "outline", "style", "check", "script", "scenes", "cast", "notes", "poem", "sonnet", "revise", "sprinting"}
-SCENES = ["stats", "outline", "style", "check", "script", "scenes", "cast", "notes", "poem", "revise",
+PANEL = {"stats", "outline", "style", "check", "script", "scenes", "cast", "notes", "poem", "sonnet", "scansion", "revise", "sprinting"}
+SCENES = ["stats", "outline", "style", "check", "script", "scenes", "cast", "notes", "poem", "scansion", "revise",
           "export", "habits", "sprint", "genre", "revision", "draftmodal",
           "submissions", "submitmodal", "contestexport", "csvmodal"]
 MIN_TARGET = 44

@@ -119,6 +119,7 @@ function makeApp() {
   const app = { extensions: null };
   const leaves = [];
   app.workspace = {
+    updateOptions() {},
     factories: {}, leaves,
     getLeavesOfType: (t) => leaves.filter((l) => l.type === t),
     getRightLeaf: () => { const l = { app, type: null, async setViewState(s) { this.type = s.type; this.view = app.workspace.factories[s.type](this); await this.view.onOpen(); } }; leaves.push(l); return l; },

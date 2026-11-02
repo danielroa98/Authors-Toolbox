@@ -221,12 +221,38 @@
 .at-poem-form { font-size: 1.15em; line-height: 1.3; }
 .at-poem-scheme { font-family: var(--font-monospace); font-size: var(--font-ui-medium); letter-spacing: 0.08em; margin: 4px 0; }
 .at-poem-lines { display: flex; flex-direction: column; }
-.at-poem-line { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 6px; align-items: baseline; padding: 3px 4px; border-radius: 4px; cursor: pointer; font-size: var(--font-ui-small); }
+.at-poem-line { display: grid; grid-template-columns: 3.6em 1fr auto; gap: 6px; align-items: baseline; padding: 3px 4px; border-radius: 4px; cursor: pointer; font-size: var(--font-ui-small); }
 .at-poem-line:hover { background: var(--background-modifier-hover); }
-.at-poem-syl { color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: right; }
+.at-poem-syl { white-space: nowrap; color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: right; }
 .at-poem-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .at-poem-letter { font-family: var(--font-monospace); color: var(--text-accent); min-width: 1.5em; text-align: right; }
 .at-poem-gap { height: 8px; }
+.at-poem-line.at-poem-off { background: var(--background-modifier-error-hover, rgba(255, 0, 0, 0.08)); }
+.at-poem-line.at-poem-off .at-poem-syl { color: var(--text-error); font-weight: var(--font-semibold); }
+.at-poem-line.at-poem-near .at-poem-syl { color: var(--text-warning, var(--text-accent)); }
+.at-poem-verdict { font-size: var(--font-ui-small); margin: 2px 0; }
+.at-poem-verdict.at-ok { color: var(--text-success, var(--text-normal)); }
+.at-poem-verdict.at-warn { color: var(--text-error); }
+.at-poem-tip { margin: 8px 0; }
+.at-poem-stress { grid-column: 2 / 4; font-family: var(--font-monospace); font-size: var(--font-ui-smaller); color: var(--text-faint); letter-spacing: 0.15em; }
+.at-poem-line.at-poem-depart .at-poem-stress { color: var(--text-warning, var(--text-accent)); }
+.at-poem-rep { display: grid; grid-template-columns: 3.6em 1fr; gap: 6px; align-items: baseline; padding: 3px 4px; border-radius: 4px; cursor: pointer; font-size: var(--font-ui-small); }
+.at-poem-rep:hover { background: var(--background-modifier-hover); }
+.at-poem-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.at-poem-chip { padding: 2px 8px; border-radius: 10px; background: var(--background-modifier-hover); font-size: var(--font-ui-small); cursor: pointer; }
+.at-poem-sound .at-hint { margin-top: 8px; }
+.is-mobile .at-poem-line, .is-mobile .at-poem-rep, .is-mobile .at-poem-chip { min-height: 44px; align-items: center; }
+/* line numbers in the editor margin and wavy underline for lines out of meter */
+.cm-gutters .at-poem-nums { min-width: 2.2em; text-align: right; color: var(--text-faint); font-size: var(--font-ui-smaller); font-variant-numeric: tabular-nums; padding-right: 6px; }
+.cm-editor .at-meter-off { text-decoration: underline wavy var(--text-error); text-underline-offset: 3px; }
+/* epigraph and dedication callouts in poems */
+.callout[data-callout="epigraph"], .callout[data-callout="epígrafe"], .callout[data-callout="epigrafe"],
+.callout[data-callout="dedication"], .callout[data-callout="dedicatoria"] {
+  --callout-color: var(--background-modifier-border); background: transparent; border: none; box-shadow: none; padding: 0.4em 0 0.4em 2em; font-style: italic; color: var(--text-muted);
+}
+.callout[data-callout="epigraph"] > .callout-title, .callout[data-callout="epígrafe"] > .callout-title, .callout[data-callout="epigrafe"] > .callout-title,
+.callout[data-callout="dedication"] > .callout-title, .callout[data-callout="dedicatoria"] > .callout-title { display: none; }
+.callout[data-callout="dedication"], .callout[data-callout="dedicatoria"] { text-align: right; padding: 0.4em 0; }
 
 /* writing habits */
 .at-habits { padding: 16px 20px 40px; max-width: 980px; margin: 0 auto; }

@@ -152,6 +152,7 @@ export function makeApp() {
 
   const leaves = [];
   app.workspace = {
+    updateOptions() {},
     factories: {}, leaves, views: [], active: null,
     on: (ev, f) => { (handlers[ev] = handlers[ev] || []).push(f); return {}; },
     onLayoutReady: (cb) => { app.ready = cb; },

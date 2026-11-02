@@ -1,4 +1,7 @@
-import { bodyStart, syllablesEn } from "../text/analysis";
+import { bodyStart } from "../text/analysis";
+import { soundReport, refrainForm } from "./sound";
+import { lineStress, scan } from "./stress";
+import type { SoundReport } from "./sound";
 
 /* ======================================================================
    POETRY METRICS — pure functions.
@@ -25,6 +28,22 @@ export interface VerseLine {
   assonance: string;
   /** Letter in the rhyme scheme ("A", "b", "-" for an unrhymed line); `′` marks assonant rhyme. */
   letter: string;
+  /** Syllables above (+) or below (−) the note's `meter` target; only when the note sets one. */
+  meterDiff?: number;
+  /** English: stress per syllable (`/` stressed, `u` unstressed, `x` flexible) and the foot it scans as. */
+  stress?: string;
+  foot?: { label: string; mismatches: number };
+}
+
+/** The syllable count a poem asks for with its `meter` property. */
+export interface MeterTarget {
+  syllables: number;
+  /** As written in the note. */
+  label: string;
+  /** Lines more than one syllable away (the ±1 licence of the form recogniser is allowed). */
+  off: number;
+  /** Lines exactly one syllable away: allowed, but worth a look. */
+  near: number;
 }
 
 export interface PoemAnalysis {
@@ -37,6 +56,11 @@ export interface PoemAnalysis {
   /** Most common syllable count and how many lines have it. */
   meter: { syllables: number; count: number; name: string } | null;
   form: string;
+  /** Present when the note has a `meter` property that could be read. */
+  target?: MeterTarget;
+  sound: SoundReport;
+  /** English: the foot most lines scan as, and the lines (0-based, in the note) that depart from it. */
+  prosody?: { label: string; regular: number; departing: number[] };
 }
 
 /* ---------- Spanish syllables ---------- */
@@ -185,13 +209,47 @@ export function poemLines(text: string): { line: number; text: string; stanza: n
   return out;
 }
 
-export function analyzePoem(text: string, lang: PoemLang): PoemAnalysis {
+const plainWord = (w: string) => w.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+
+/** Foot-count words: a line of N feet of two syllables (English). */
+const FEET: Record<string, number> = { monometer: 2, dimeter: 4, trimeter: 6, tetrameter: 8, pentameter: 10, hexameter: 12, heptameter: 14, octameter: 16, alexandrine: 12 };
+/** Form names that fix a line length. */
+const FORM_METER: Record<string, number> = { soneto: 11, sonnet: 10, romance: 8, copla: 8, alejandrino: 14, endecasilabo: 11, decima: 8, redondilla: 8 };
+
+/**
+ * Read a note's `meter` property: a number ("11", "11 syllables"), a line name ("endecasílabo",
+ * "octosílabos", "alejandrino"), an English foot count ("iambic pentameter") or a form ("soneto").
+ */
+export function parseMeter(value: unknown): { syllables: number; label: string } | null {
+  if (typeof value === "number") return value >= 1 && value <= 30 ? { syllables: Math.round(value), label: String(value) } : null;
+  if (typeof value !== "string") return null;
+  const label = value.trim();
+  if (!label) return null;
+  const num = /\b(\d{1,2})\b/.exec(label);
+  if (num) { const n = parseInt(num[1], 10); return n >= 1 && n <= 30 ? { syllables: n, label } : null; }
+  const key = plainWord(label.split(/[\s,;/-]+/).filter((x) => !/^(iambic|trochaic|yambico|yambic|anapestic|dactylic)$/i.test(x)).pop() ?? "");
+  if (!key) return null;
+  for (const [n, name] of Object.entries(METER_ES)) {
+    const base = plainWord(name);
+    if (key === base || key === base + "s") return { syllables: Number(n), label };
+  }
+  const feet = FEET[key];
+  if (feet) return { syllables: feet, label };
+  const form = FORM_METER[key.replace(/s$/, "")];
+  return form ? { syllables: form, label } : null;
+}
+
+export function analyzePoem(text: string, lang: PoemLang, opts: { meter?: unknown } = {}): PoemAnalysis {
   const raw = poemLines(text);
   const lines: VerseLine[] = raw.map((r) => {
-    const m = lang === "es" ? metricEs(r.text) : { syllables: (r.text.match(/[a-zA-Z']+/g) ?? []).reduce((t, w) => t + syllablesEn(w), 0) };
-    const rh = lang === "es" ? rhymeEs(r.text) : rhymeEn(r.text);
-    return { ...r, ...m, ...rh, letter: "-" };
+    if (lang === "es") return { ...r, ...metricEs(r.text), ...rhymeEs(r.text), letter: "-" };
+    const st = lineStress(r.text);
+    const sc = scan(st.pattern);
+    return { ...r, syllables: st.syllables, stress: st.pattern, ...(sc ? { foot: { label: sc.label, mismatches: sc.mismatches } } : {}), ...rhymeEn(r.text), letter: "-" };
   });
+  const prosody = lang === "en" ? prosodyOf(lines) : undefined;
+  /** A poem with no named form but a steady foot is better called by it than "free verse". */
+  const free = (f: string) => (prosody && lines.length >= 4 && prosody.regular / lines.length >= 0.6 && f === "Free verse" ? `Verse in ${prosody.label}` : f);
 
   // rhyme letters: consonant rhyme first; in Spanish, lines left over can share assonance
   const letters = new Map<string, string>();
@@ -209,6 +267,16 @@ export function analyzePoem(text: string, lang: PoemLang): PoemAnalysis {
   if (lang === "es") for (const l of lines) if (l.letter !== "-" && l.syllables <= 8) l.letter = l.letter.toLowerCase();
   if (lang === "en") for (const l of lines) l.letter = l.letter.toLowerCase();
 
+  const want = parseMeter(opts.meter);
+  let target: MeterTarget | undefined;
+  if (want) {
+    target = { ...want, off: 0, near: 0 };
+    for (const l of lines) {
+      l.meterDiff = l.syllables - want.syllables;
+      if (Math.abs(l.meterDiff) > 1) target.off++; else if (l.meterDiff !== 0) target.near++;
+    }
+  }
+
   const stanzas = lines.length ? lines[lines.length - 1].stanza + 1 : 0;
   const scheme: string[] = [];
   for (let s = 0; s < stanzas; s++) scheme.push(lines.filter((l) => l.stanza === s).map((l) => l.letter).join(""));
@@ -219,9 +287,24 @@ export function analyzePoem(text: string, lang: PoemLang): PoemAnalysis {
   const meter = top ? { syllables: top[0], count: top[1], name: lang === "es" ? METER_ES[top[0]] ?? `${top[0]} sílabas` : `${top[0]} syllables` } : null;
 
   return {
-    lang, lines, stanzas, scheme, meter,
+    lang, lines, stanzas, scheme, meter, target, prosody,
+    sound: soundReport(lines, lang),
     words: lines.reduce((t, l) => t + (l.text.match(/[\p{L}\p{N}]+/gu) ?? []).length, 0),
-    form: recogniseForm(lines, stanzas, lang),
+    form: free(recogniseForm(lines, stanzas, lang)),
+  };
+}
+
+/** The foot most lines scan as, and the lines that depart from it (a different foot or length, or too many stresses against the grain). */
+function prosodyOf(lines: VerseLine[]): PoemAnalysis["prosody"] {
+  const scanned = lines.filter((l) => l.foot && l.foot.mismatches <= 1);
+  if (lines.length < 3 || scanned.length < lines.length / 2) return undefined;
+  const freq = new Map<string, number>();
+  for (const l of scanned) freq.set(l.foot?.label ?? "", (freq.get(l.foot?.label ?? "") ?? 0) + 1);
+  const top = [...freq.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (!top) return undefined;
+  return {
+    label: top[0], regular: top[1],
+    departing: lines.filter((l) => !l.foot || l.foot.label !== top[0] || l.foot.mismatches > 1).map((l) => l.line),
   };
 }
 
@@ -233,6 +316,8 @@ function recogniseForm(lines: VerseLine[], stanzas: number, lang: PoemLang): str
   const near = (v: number, target: number, tol = 1) => Math.abs(v - target) <= tol;
   const share = (pred: (l: VerseLine) => boolean) => lines.filter(pred).length / n;
   const scheme = lines.map((l) => l.letter.toUpperCase().replace("′", "")).join("");
+  const refrain = refrainForm(lines, stanzas);
+  if (refrain) return refrain;
   if (n === 3 && near(lines[0].syllables, 5) && near(lines[1].syllables, 7) && near(lines[2].syllables, 5)) return "Haiku (5‑7‑5)";
   if (n === 14) {
     const hendeca = share((l) => near(l.syllables, es ? 11 : 10)) >= 0.7;

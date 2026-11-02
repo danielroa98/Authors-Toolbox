@@ -113,6 +113,11 @@ export interface ToolboxPrefs {
   showNextDeadline: boolean;
   /** Last day the opening notice was shown (so it appears once a day). */
   noticeDay: string;
+  // poetry
+  /** Number every fifth line of verse, in the editor and in exports. */
+  poemLineNumbers: boolean;
+  /** Underline lines that stray from the note's `meter` property. */
+  poemMeterMarks: boolean;
 }
 
 export const DEFAULTS: ToolboxPrefs = {
@@ -135,4 +140,5 @@ export const DEFAULTS: ToolboxPrefs = {
   exportContact: "", exportPseudonym: "", exportChapterBreaks: false,
   autoDrafts: true, autoDraftDays: 30, draftsFolder: ".authors-toolbox/drafts", revisionShow: "changes",
   contestsFolder: "", submissionsFolder: ".authors-toolbox/submissions", noticeDays: 14, showNextDeadline: true, noticeDay: "",
+  poemLineNumbers: false, poemMeterMarks: true,
 };

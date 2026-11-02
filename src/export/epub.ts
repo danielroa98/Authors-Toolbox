@@ -42,6 +42,7 @@ p.justify { text-align: justify; }
 p.break { margin: 1em 0; }
 blockquote { margin: 0 0 0 2em; }
 p.verse { text-indent: -2em; padding-left: 2em; text-align: left; }
+span.ln { float: left; width: 2.2em; margin-left: -4.2em; text-align: right; font-size: 0.8em; color: #777; text-indent: 0; }
 div.stanza { margin-bottom: 1em; }
 p.end { text-align: center; text-indent: 0; margin-top: 2em; }
 `;
@@ -88,7 +89,8 @@ function chapterBody(blocks: Block[], o: ExportOptions): string {
       case "verse": {
         if (!inStanza) { out.push('<div class="stanza">'); inStanza = true; }
         const pad = b.indent ? `<span style="padding-left:${(b.indent * 0.5).toFixed(1)}em"></span>` : "";
-        out.push(`<p class="verse${b.align === "center" || b.align === "right" ? " " + b.align : ""}">${pad}${runs(b.runs)}</p>`);
+        const ln = o.lineNumbers && b.n && b.n % 5 === 0 ? `<span class="ln">${b.n}</span>` : "";
+        out.push(`<p class="verse${b.align === "center" || b.align === "right" ? " " + b.align : ""}">${ln}${pad}${runs(b.runs)}</p>`);
         break;
       }
       case "para": {

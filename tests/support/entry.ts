@@ -28,3 +28,5 @@ export * as subs from "../../src/submissions/model";
 export { SubmissionStore } from "../../src/submissions/store";
 export { Submissions } from "../../src/submissions/controller";
 export { ExportManuscriptModal } from "../../src/modals/export-manuscript";
+export * as poetryEditor from "../../src/poetry/editor";
+export * as stress from "../../src/poetry/stress";

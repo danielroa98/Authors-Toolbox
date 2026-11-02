@@ -92,7 +92,7 @@ export function layoutManuscript(ms: Manuscript, o: ExportOptions): PageLayout {
   const spaceW = (f: FontKey) => textWidth(" ", fonts[f], SIZE);
 
   /** Lay out one paragraph. Returns nothing; advances y. */
-  const paragraph = (runs: Run[], opt: { align: "left" | "center" | "right" | "justify"; indent?: number; hang?: number; left?: number; height?: number; keepWithNext?: boolean }) => {
+  const paragraph = (runs: Run[], opt: { align: "left" | "center" | "right" | "justify"; indent?: number; hang?: number; left?: number; height?: number; keepWithNext?: boolean; num?: number }) => {
     const h = opt.height ?? lineH;
     const left = MARGIN + (opt.left ?? 0);
     const width = textW - (opt.left ?? 0);
@@ -137,6 +137,11 @@ export function layoutManuscript(ms: Manuscript, o: ExportOptions): PageLayout {
           prev.text += " "; prev.width += sw; x += sw;
         }
       });
+      // a line number sits in the left margin, right-aligned against the text block
+      if (k === 0 && opt.num) {
+        const label = String(opt.num), nw = textWidth(label, fonts.r, SIZE);
+        segs.unshift({ text: label, font: "r", x: MARGIN - 14 - nw, width: nw });
+      }
       page().lines.push({ y, segments: segs, wordSpace });
       y += h;
     });
@@ -204,7 +209,8 @@ export function layoutManuscript(ms: Manuscript, o: ExportOptions): PageLayout {
       case "verse": {
         // poems: single-spaced lines, indentation kept, wrapped lines hang under the first
         const indent = b.indent * indentW;
-        paragraph(b.runs, { align: b.align === "justify" ? "left" : b.align, indent, hang: indent + 2 * SIZE, height: singleH });
+        const num = o.lineNumbers && b.n && b.n % 5 === 0 ? b.n : undefined;
+        paragraph(b.runs, { align: b.align === "justify" ? "left" : b.align, indent, hang: indent + 2 * SIZE, height: singleH, num });
         started = true;
         break;
       }

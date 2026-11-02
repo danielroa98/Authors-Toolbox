@@ -25,13 +25,14 @@ function run(r: Run): string {
   return track && r.ins ? `<w:ins ${revAttrs()}>${plain}</w:ins>` : plain;
 }
 
-interface ParaProps { align?: "left" | "center" | "right" | "both"; firstLine?: number; hanging?: number; left?: number; single?: boolean; before?: number; pageBreak?: boolean; keepNext?: boolean; tabRight?: number; change?: "ins" | "del" }
+interface ParaProps { align?: "left" | "center" | "right" | "both"; firstLine?: number; hanging?: number; left?: number; single?: boolean; before?: number; pageBreak?: boolean; keepNext?: boolean; tabRight?: number; tabLeft?: number; change?: "ins" | "del" }
 
 function para(content: string, p: ParaProps = {}): string {
   const ppr = [
     p.keepNext ? "<w:keepNext/>" : "",
     p.pageBreak ? "<w:pageBreakBefore/>" : "",
     p.tabRight ? `<w:tabs><w:tab w:val="right" w:pos="${p.tabRight}"/></w:tabs>` : "",
+    p.tabLeft !== undefined ? `<w:tabs><w:tab w:val="left" w:pos="${p.tabLeft}"/></w:tabs>` : "",
     p.single || p.before ? `<w:spacing${p.before ? ` w:before="${p.before}"` : ""}${p.single ? ' w:line="240" w:lineRule="auto"' : ""}/>` : "",
     p.hanging ? `<w:ind w:left="${p.left ?? 0}" w:hanging="${p.hanging}"/>`
       : p.firstLine !== undefined || p.left ? `<w:ind${p.left ? ` w:left="${p.left}"` : ""} w:firstLine="${p.firstLine ?? 0}"/>` : "",
@@ -71,7 +72,11 @@ function bodyXml(ms: Manuscript, o: ExportOptions): string {
         // a written space of indentation ≈ half an em (120 twips at 12 pt); wrapped lines hang under the line
         const left = b.indent * 120 + 480;
         const align = b.align === "center" || b.align === "right" ? b.align : "left";
-        out.push(para(b.runs.map(run).join(""), { align, left, hanging: 480, single: true, change: b.change }));
+        if (o.lineNumbers && b.n && b.n % 5 === 0 && align === "left") {
+          // the number hangs in the margin; a tab brings the text back to where an unnumbered line starts
+          const start = b.indent * 120;
+          out.push(para(`<w:r><w:t>${b.n}</w:t></w:r><w:r><w:tab/></w:r>` + b.runs.map(run).join(""), { align, left, hanging: 480 + 600, tabLeft: start, single: true, change: b.change }));
+        } else out.push(para(b.runs.map(run).join(""), { align, left, hanging: 480, single: true, change: b.change }));
         break;
       }
       case "para": {

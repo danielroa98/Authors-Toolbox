@@ -50,6 +50,11 @@
   "w": 1300,
   "h": 820
  },
+ "scansion": {
+  "scene": "scansion",
+  "clip": ".sidebar",
+  "h": 1100
+ },
  "sonnet": {
   "scene": "sonnet",
   "clip": ".sidebar",

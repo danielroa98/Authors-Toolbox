@@ -71,6 +71,13 @@ const GROUPS: Group[] = [
     ],
   },
   {
+    heading: "Poetry",
+    fields: [
+      { key: "poemLineNumbers", kind: "toggle", name: "Number every fifth line", desc: "Shows 5, 10, 15… in the margin of poem notes and in Word, PDF and EPUB exports. Titles, epigraphs and dedications are not counted." },
+      { key: "poemMeterMarks", kind: "toggle", name: "Underline lines out of meter", desc: "In a poem with a meter property (for example 11 or iambic pentameter), lines more than one syllable away from it get a wavy underline. The Poem tab lists them." },
+    ],
+  },
+  {
     heading: "Writing habits",
     fields: [
       { key: "dailyGoal", kind: "number", name: "Daily word goal", desc: "Words to write each day, across all notes. Streaks count the days that reach it (any writing when it's 0).", allowZero: true },

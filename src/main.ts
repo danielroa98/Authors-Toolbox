@@ -11,7 +11,7 @@ import { alignView } from "./editor/alignment";
 import { DocRange, issueField } from "./editor/issues";
 import { rayaExtension } from "./editor/raya";
 import { NumberPrompt } from "./modals/prompts";
-import { poemAttrs, poemPostProcess } from "./poetry/editor";
+import { poemAttrs, poemPostProcess, poemNumbers, poemMeterMarks } from "./poetry/editor";
 import { isPoemFM, isPoemText } from "./poetry/poem";
 import { analyzePoem } from "./poetry/metrics";
 import { renamePath } from "./habits/log";
@@ -86,6 +86,8 @@ export default class AuthorsToolbox extends Plugin {
     this.registerEditorExtension([alignView, issueField, selectionWatcher, clicks, spView, spAttrs, poemAttrs]);
     if (this.prefs.smartEnter) this.registerEditorExtension(spKeymap);
     this.registerEditorExtension(rayaExtension(this));
+    this.registerEditorExtension(this.poemExt);
+    this.syncPoemExt();
     this.revision = new Revision(this);
     this.registerEditorExtension(revisionExtension);
     this.submissions = new Submissions(this);
@@ -163,7 +165,17 @@ export default class AuthorsToolbox extends Plugin {
     this.app.workspace.getLeavesOfType(VIEW_SUBMISSIONS).forEach((l) => l.detach());
   }
 
+  /** Editor extensions for poems that follow the settings (the array is changed in place, then the editors are told). */
+  private poemExt: Extension[] = [];
+  syncPoemExt(): void {
+    this.poemExt.length = 0;
+    if (this.prefs.poemLineNumbers) this.poemExt.push(poemNumbers);
+    if (this.prefs.poemMeterMarks) this.poemExt.push(poemMeterMarks);
+    this.app.workspace.updateOptions();
+  }
+
   settingChanged(key: string): void {
+    if (key === "poemLineNumbers" || key === "poemMeterMarks") this.syncPoemExt();
     if (key === "draftsFolder") this.revision.forget();
     if (key === "submissionsFolder") this.submissions.forget();
     if (key === "contestsFolder" || key === "showNextDeadline") void this.submissions.updateStatus();
@@ -246,7 +258,7 @@ export default class AuthorsToolbox extends Plugin {
     const isSp = isScriptFM(fm) || isScriptText(text);
     const script = isSp ? analyzeScript(text, analysis.lang) : null;
     const sOutline = isSp ? buildScriptOutline(text) : null;
-    const poem = !isSp && (isPoemFM(fm) || isPoemText(text)) ? analyzePoem(text, analysis.lang) : null;
+    const poem = !isSp && (isPoemFM(fm) || isPoemText(text)) ? analyzePoem(text, analysis.lang, { meter: fm.meter }) : null;
     this.state = {
       file: { basename: file.basename, path: file.path },
       text,

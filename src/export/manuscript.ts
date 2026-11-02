@@ -23,7 +23,9 @@ export type Block =
   | { kind: "heading"; level: number; runs: Run[]; align: Align; chapter?: boolean; change?: Change }
   | { kind: "break"; change?: Change }
   /** A line of verse; `indent` = leading spaces as written. */
-  | { kind: "verse"; runs: Run[]; align: Align; indent: number; change?: Change }
+  | { kind: "verse"; runs: Run[]; align: Align; indent: number; change?: Change;
+      /** Position among the lines of the poem (epigraphs and dedications have none). */
+      n?: number; front?: "epigraph" | "dedication" }
   /** The gap between two stanzas. */
   | { kind: "stanza"; change?: Change };
 
@@ -58,6 +60,8 @@ export interface ExportOptions {
   sceneBreak: SceneBreak;
   /** Title page on its own; the text starts on page 2. */
   coverPage: boolean;
+  /** Poems: number every fifth line in the margin. */
+  lineNumbers?: boolean;
   lang: "es" | "en";
   /** Word export only: write `ins`/`del` runs as tracked changes by this author at this date (ISO). */
   track?: { author: string; date: string };
@@ -213,7 +217,12 @@ export function buildManuscript(text: string, opts: { fallbackTitle: string; fmT
   let subtitle: Run[] | null = null;
   let sawProse = false, titleTaken = false, subtitleSlot = false;
   let fence = false, comment = false, callout = false, blockAlign: Align = "left";
+  let front: "epigraph" | "dedication" | null = null, verseNo = 0;
   const authors = opts.authorNames.map(norm).filter(Boolean);
+  /** An epigraph or dedication line of a poem: italic, set apart, never numbered. */
+  const frontBlock = (t: string, kind: "epigraph" | "dedication"): Block => ({
+    kind: "verse", runs: parseInline(cleanInline(t, undefined), false, true), align: kind === "dedication" ? "right" : "left", indent: kind === "epigraph" ? 8 : 0, front: kind,
+  });
   const headingsAt = new Map<number, number>();
   for (const l of lines) { const h = HEADING_RE.exec(l); if (h) headingsAt.set(h[2].length, (headingsAt.get(h[2].length) ?? 0) + 1); }
   /** Inline text to runs, keeping web links when asked to. */
@@ -233,13 +242,22 @@ export function buildManuscript(text: string, opts: { fallbackTitle: string; fmT
     if (/^\s*(```|~~~)/.test(L)) { fence = !fence; continue; }
     if (fence) continue;
     if (!L.trim()) {
-      callout = false; blockAlign = "left";
+      callout = false; front = null; blockAlign = "left";
       // in a poem a blank line separates stanzas
       if (opts.poem && blocks.length && blocks[blocks.length - 1].kind === "verse") blocks.push({ kind: "stanza" });
       continue;
     }
-    if (/^\s*>\s*\[!/.test(L)) { callout = true; continue; }
-    if (callout && /^\s*>/.test(L)) continue;
+    if (/^\s*>\s*\[!/.test(L)) {
+      callout = true;
+      const kind = opts.poem ? /^\s*>\s*\[!(epigraph|ep[ií]grafe|dedication|dedicatoria)\]/i.exec(L)?.[1].toLowerCase() : undefined;
+      front = kind ? (kind.startsWith("ded") ? "dedication" : "epigraph") : null;
+      if (front) { subtitleSlot = false; const t = L.replace(/^\s*>\s*\[![^\]]*\][-+]?\s*/, "").trim(); if (t) blocks.push(frontBlock(t, front)); }
+      continue;
+    }
+    if (callout && /^\s*>/.test(L)) {
+      if (front) { const t = L.replace(/^\s*>\s?/, "").trim(); if (t) blocks.push(frontBlock(t, front)); }
+      continue;
+    }
     callout = false;
     if (/^\s*\|/.test(L) || /^\s*\$\$/.test(L)) continue;
     if (/^\s{0,3}\[\^[^\]]+\]:/.test(L)) continue;            // footnote text
@@ -286,7 +304,7 @@ export function buildManuscript(text: string, opts: { fallbackTitle: string; fmT
       const indent = lead.replace(/\t/g, "    ").length;
       const runs = inline(L.slice(lead.length), "end");
       if (!runsText(runs).trim()) continue;
-      blocks.push({ kind: "verse", runs, align: align === "justify" ? "left" : align, indent });
+      blocks.push({ kind: "verse", runs, align: align === "justify" ? "left" : align, indent, n: ++verseNo });
       sawProse = true;
       continue;
     }

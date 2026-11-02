@@ -60,7 +60,7 @@ The note is converted to a manuscript model first, the same for every format:
 - Headings become section titles; **scene-break lines** (`***`, `---`, `* * *`, `#`, `⁂`…) become the chosen symbol.
 - **Alignment** markers are respected: centred and right-aligned paragraphs keep their alignment; justified ones are justified in the contest layout or with *Keep justified paragraphs*.
 - **Left out:** front matter, callouts (concept art, notes to self), comments, images, tables, code, footnote markers, block IDs, and link syntax (`[[note|shown]]` prints *shown*).
-- **Poems** keep their lines, indentation and stanzas (see [Poetry](Poetry)).
+- **Poems** keep their lines, indentation and stanzas (see [Poetry](Poetry)). *Number poem lines* numbers every fifth line in Word, PDF and EPUB; epigraph and dedication callouts are set apart in italics.
 
 ## Whole projects
 

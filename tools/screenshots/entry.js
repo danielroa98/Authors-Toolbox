@@ -8,6 +8,7 @@ import cuento from "./vault/cuento-es.md";
 import guion from "./vault/guion.md";
 import poema from "./vault/poema.md";
 import soneto from "./vault/soneto.md";
+import scansion from "./vault/scansion.md";
 
 const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -19,11 +20,12 @@ const P = {
   script: "Writing/Scripts/The Signal.md",
   poem: "Writing/Poems/Romance del pueblo dormido.md",
   sonnet: "Writing/Poems/Soneto.md",
+  scansion: "Writing/Poems/Sonnet 18.md",
 };
 
 function seedVault(app) {
   const f = app.files;
-  f[P.story] = story; f[P.cuento] = cuento; f[P.script] = guion; f[P.poem] = poema; f[P.sonnet] = soneto;
+  f[P.story] = story; f[P.cuento] = cuento; f[P.script] = guion; f[P.poem] = poema; f[P.sonnet] = soneto; f[P.scansion] = scansion;
   const extra = [
     ["Writing/Stories/The Hollow Field.md", "story", "horror", "", 2400],
     ["Writing/Stories/Static.md", "story", "science fiction", "", 3900],
@@ -122,6 +124,7 @@ const scenes = {
   async cast() { const { app, plugin } = await boot(); await open(app, plugin, P.script); await tab(plugin, "sp-cast", true); },
   async notes() { const { app, plugin } = await boot(); await open(app, plugin, P.script); await tab(plugin, "sp-notes", true); },
   async poem() { const { app, plugin } = await boot(); await open(app, plugin, P.poem); await tab(plugin, "poem"); },
+  async scansion() { const { app, plugin } = await boot(); await open(app, plugin, P.scansion); await tab(plugin, "poem"); },
   async sonnet() { const { app, plugin } = await boot(); await open(app, plugin, P.sonnet); await tab(plugin, "poem"); },
   async export() { const { app, plugin } = await boot(); await open(app, plugin, P.story); await plugin.exportManuscript(); await tick(120); },
   async contest() { const { app, plugin } = await boot({ prefs: { exportLayout: "contest", exportCoverPage: false, exportFont: "arial", exportSpacing: "1.5", exportSceneBreak: "* * *" } }); await open(app, plugin, P.story); await plugin.exportManuscript(); await tick(120); },

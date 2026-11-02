@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.13.1 — 2026-11-02
+Poetry.
+- **Meter target:** add a `meter` property (`11`, `endecasílabo`, `8 syllables`, `iambic pentameter`, `soneto`…). The Poem tab marks lines more than one syllable away (one syllable is allowed, like the form recogniser) and counts them; the editor underlines them (switch off in settings).
+- **English scansion:** stress patterns of the 25,000 most frequent words (CMU Pronouncing Dictionary, about 150 KB in the bundle, read only when an English poem is analysed). Syllable counts come from it, each line is matched to iambs, trochees, anapests or dactyls, and the Poem tab shows the foot (*iambic pentameter*), the stress pattern of every line and the lines that depart from it. Words outside the list fall back to the old estimate.
+- **Sound & repetition:** refrains (lines that return), repeated words and alliteration clusters in the Poem tab; **villanelle** and **pantoum** are recognised from their repeated lines.
+- **Line numbers** every fifth line of verse, in the editor margin and in Word, PDF and EPUB exports (settings, and a switch in the export window).
+- **Epigraphs and dedications:** `> [!epigraph]` and `> [!dedication]` (also `epígrafe`, `dedicatoria`) are styled in the note and set apart, in italics, in exports; they are never numbered.
+- New wiki sections and settings group **Poetry**; `THIRD_PARTY_NOTICES.md` credits the pronunciation data.
+
 ## 1.12.0 — 2026-10-20
 - **Submissions and contests:**
   - **Contest notes** (`type: contest`, with optional deadline, opens, recurs, word limits, languages, anonymous, fee, simultaneous, font, spacing, page size). *New contest note…* and *Import contests from a CSV…* (no network).

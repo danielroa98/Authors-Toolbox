@@ -24,6 +24,7 @@ import { todayKey } from "../view/helpers";
 export interface ExportHost {
   prefs: ToolboxPrefs;
   saveSettings(): Promise<void>;
+  settingChanged?(key: string): void;
   /** Contest notes, for the "Check for" list. */
   contests?(): Contest[];
   /** Called after an export made for a contest (keeps a draft, offers to log the submission). */
@@ -76,7 +77,7 @@ export class ExportManuscriptModal extends Modal {
       layout: s.exportLayout, font: s.exportFont, spacing: parseFloat(s.exportSpacing) || 2, page: s.exportPage,
       author: s.authorName, contact: s.exportContact, pseudonym: this.pseudonym,
       chapterBreaks: s.exportChapterBreaks, keepJustify: s.exportKeepJustify, sceneBreak: s.exportSceneBreak,
-      coverPage: s.exportCoverPage, lang: this.target.lang,
+      coverPage: s.exportCoverPage, lang: this.target.lang, lineNumbers: s.poemLineNumbers,
     };
   }
 
@@ -153,6 +154,8 @@ export class ExportManuscriptModal extends Modal {
       .setValue(s.exportKeepJustify).onChange((v) => { s.exportKeepJustify = v; changed(); }));
     new Setting(left).setName("Cover page").addToggle((t) => t
       .setValue(s.exportCoverPage).onChange((v) => { s.exportCoverPage = v; changed(); }));
+    new Setting(left).setName("Number poem lines").setDesc("Numbers every fifth line of a poem in the exported file.").addToggle((t) => t
+      .setValue(s.poemLineNumbers).onChange((v) => { s.poemLineNumbers = v; this.host.settingChanged?.("poemLineNumbers"); changed(); }));
     new Setting(left).setName("Chapters on a new page").addToggle((t) => t
       .setValue(s.exportChapterBreaks).onChange((v) => { s.exportChapterBreaks = v; changed(); }));
 

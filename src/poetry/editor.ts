@@ -1,8 +1,12 @@
 import type { MarkdownPostProcessorContext } from "obsidian";
-import { EditorView } from "@codemirror/view";
+import { Decoration, EditorView, GutterMarker, gutter } from "@codemirror/view";
+import type { DecorationSet } from "@codemirror/view";
+import { RangeSetBuilder, StateField } from "@codemirror/state";
 import type { EditorState, Extension } from "@codemirror/state";
 import { MARK } from "../constants";
 import { renderInlineInto } from "../screenplay/editor";
+import { detectLang, baseLang } from "../text/analysis";
+import { analyzePoem, poemLines } from "./metrics";
 import { isPoemFM, isPoemText } from "./poem";
 
 /* ======================================================================
@@ -47,3 +51,82 @@ export function poemPostProcess(el: HTMLElement, ctx: MarkdownPostProcessorConte
     renderInlineInto(div, line);
   }
 }
+
+/* ======================================================================
+   LINE NUMBERS — every fifth line of verse is numbered in the margin.
+   Titles, epigraphs, dedications and comments are not lines of the poem.
+   ====================================================================== */
+
+/** Verse number (1-based) of each line of verse, keyed by 0-based line in the note. */
+export function verseNumbers(text: string): Map<number, number> {
+  const out = new Map<number, number>();
+  poemLines(text).forEach((l, k) => out.set(l.line, k + 1));
+  return out;
+}
+
+class NumberMarker extends GutterMarker {
+  constructor(readonly n: number) { super(); }
+  eq(other: GutterMarker): boolean { return other instanceof NumberMarker && other.n === this.n; }
+  toDOM(): Node { return document.createTextNode(String(this.n)); }
+}
+
+const MAX_DOC = 60000;   // numbering and meter marks are skipped for very long notes
+
+const numbersField = StateField.define<Map<number, number>>({
+  create: (state) => numbersOf(state),
+  update: (v, tr) => (tr.docChanged ? numbersOf(tr.state) : v),
+});
+
+function numbersOf(state: EditorState): Map<number, number> {
+  if (state.doc.length > MAX_DOC || !docIsPoem(state)) return new Map();
+  return verseNumbers(state.doc.toString());
+}
+
+/** Gutter with the number of every fifth line of verse. */
+export const poemNumbers: Extension = [
+  numbersField,
+  gutter({
+    class: "at-poem-nums",
+    lineMarker(view, block) {
+      const n = view.state.field(numbersField).get(view.state.doc.lineAt(block.from).number - 1);
+      return n && n % 5 === 0 ? new NumberMarker(n) : null;
+    },
+    lineMarkerChange: (u) => u.docChanged,
+  }),
+];
+
+/* ======================================================================
+   METER MARKS — lines more than one syllable away from the note's `meter`
+   property are underlined (a wavy line), the same lines the Poem tab lists.
+   ====================================================================== */
+
+/** A value in the note's front matter, read without parsing the whole YAML. */
+export function frontValue(text: string, key: string): string {
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text);
+  if (!fm) return "";
+  const m = new RegExp(`^${key}\\s*:\\s*(.+?)\\s*$`, "mi").exec(fm[1]);
+  return m ? m[1].replace(/^["']|["']$/g, "") : "";
+}
+
+function meterMarks(state: EditorState): DecorationSet {
+  const b = new RangeSetBuilder<Decoration>();
+  if (state.doc.length > MAX_DOC || !docIsPoem(state)) return b.finish();
+  const text = state.doc.toString();
+  const meter = frontValue(text, "meter");
+  if (!meter) return b.finish();
+  const lang = frontValue(text, "lang");
+  const p = analyzePoem(text, lang ? baseLang(lang) : detectLang(text.slice(0, 2000)), { meter });
+  if (!p.target) return b.finish();
+  for (const l of p.lines) {
+    if (l.meterDiff === undefined || Math.abs(l.meterDiff) < 2) continue;
+    const line = state.doc.line(l.line + 1);
+    if (line.to > line.from) b.add(line.from, line.to, Decoration.mark({ class: "at-meter-off", attributes: { title: `${l.syllables} syllables (${l.meterDiff > 0 ? "+" : "−"}${Math.abs(l.meterDiff)})` } }));
+  }
+  return b.finish();
+}
+
+export const poemMeterMarks: Extension = StateField.define<DecorationSet>({
+  create: meterMarks,
+  update: (v, tr) => (tr.docChanged ? meterMarks(tr.state) : v),
+  provide: (f) => EditorView.decorations.from(f),
+});

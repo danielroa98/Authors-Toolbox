@@ -57,6 +57,11 @@ All options are in **Settings → Authors Toolbox**. On Obsidian 1.13 and later 
 - **Next deadline in the status bar.**
 - **Submissions folder:** where records are stored (default `.authors-toolbox/submissions`).
 
+## Poetry
+
+- **Number every fifth line:** 5, 10, 15… in the margin of poem notes and in Word, PDF and EPUB exports.
+- **Underline lines out of meter:** a wavy underline on lines more than one syllable from the note's `meter` property (on by default).
+
 ## Manuscript export
 
 | Setting | Default | What it does |
