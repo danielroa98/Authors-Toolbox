@@ -244,7 +244,7 @@
 .is-mobile .at-poem-line, .is-mobile .at-poem-rep, .is-mobile .at-poem-chip { min-height: 44px; align-items: center; }
 /* line numbers in the editor margin and wavy underline for lines out of meter */
 .cm-gutters .at-poem-nums { min-width: 2.2em; text-align: right; color: var(--text-faint); font-size: var(--font-ui-smaller); font-variant-numeric: tabular-nums; padding-right: 6px; }
-.cm-editor .at-meter-off { text-decoration: underline wavy var(--text-error); text-underline-offset: 3px; }
+.cm-editor .at-meter-off { text-decoration-line: underline; text-decoration-style: wavy; text-decoration-color: var(--text-error); text-underline-offset: 3px; }
 /* epigraph and dedication callouts in poems */
 .callout[data-callout="epigraph"], .callout[data-callout="epígrafe"], .callout[data-callout="epigrafe"],
 .callout[data-callout="dedication"], .callout[data-callout="dedicatoria"] {
@@ -450,16 +450,16 @@ textarea.at-csv { font-family: var(--font-monospace); font-size: var(--font-ui-s
 .is-mobile .at-next-deadline { padding: 0 8px; }
 
 /* writing habits 1.13.3: tabs, summary, folding sections, works board */
-.at-tabs { display: flex; gap: 4px; margin: 12px 0 4px; border-bottom: 1px solid var(--background-modifier-border); }
-.at-tabs button.at-tab { background: transparent; box-shadow: none; border-radius: 6px 6px 0 0; padding: 6px 14px; min-height: 36px; color: var(--text-muted); border-bottom: 2px solid transparent; }
-.at-tabs button.at-tab.is-active { color: var(--text-normal); font-weight: var(--font-semibold); border-bottom-color: var(--interactive-accent); }
-.is-mobile .at-tabs button.at-tab { min-height: 44px; flex: 1; }
+.at-htabs { display: flex; gap: 4px; margin: 12px 0 4px; border-bottom: 1px solid var(--background-modifier-border); }
+.at-htabs button.at-htab { background: transparent; box-shadow: none; border-radius: 6px 6px 0 0; padding: 6px 14px; min-height: 36px; color: var(--text-muted); border-bottom: 2px solid transparent; }
+.at-htabs button.at-htab.is-active { color: var(--text-normal); font-weight: var(--font-semibold); border-bottom-color: var(--interactive-accent); }
+.is-mobile .at-htabs button.at-htab { min-height: 44px; flex: 1; }
 .at-summary { margin: 12px 0; padding: 12px 14px; border-radius: 8px; background: var(--background-secondary); border-left: 3px solid var(--interactive-accent); }
 .at-summary-title { font-weight: var(--font-semibold); margin-bottom: 4px; }
 .at-summary p { margin: 3px 0; font-size: var(--font-ui-medium); line-height: 1.45; }
 .at-tile-h { color: var(--text-muted); font-size: var(--font-ui-smaller); line-height: 1.3; }
 .at-tile .at-tile-v { margin: 2px 0; }
-.at-empty { margin: 8px 0; padding: 10px 12px; border: 1px dashed var(--background-modifier-border); border-radius: 8px; color: var(--text-muted); font-size: var(--font-ui-small); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.at-hempty { margin: 8px 0; padding: 10px 12px; border: 1px dashed var(--background-modifier-border); border-radius: 8px; color: var(--text-muted); font-size: var(--font-ui-small); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 details.at-fold > summary.at-label { cursor: pointer; list-style: revert; padding: 4px 0; margin-bottom: 0; }
 details.at-fold > summary.at-label:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; border-radius: 4px; }
 .at-fold-body { padding: 4px 0 4px 2px; }

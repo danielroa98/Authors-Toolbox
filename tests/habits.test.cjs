@@ -230,7 +230,7 @@ test("tabs, folding sections that are remembered, and the works board with statu
   await view.onOpen();
   const root = view.contentEl;
   // tabs: Overview is first and shows the sentences
-  const tabs = [...root.querySelectorAll(".at-tab")].map((b) => b.textContent);
+  const tabs = [...root.querySelectorAll(".at-htab")].map((b) => b.textContent);
   assert.deepEqual(tabs, ["Overview", "Works", "Ideas"]);
   assert.match(root.textContent, /Your works: 1 draft, 1 editing and 1 finished\. 2 works have no status yet\./);
   assert.ok(root.querySelector("details.at-fold"), "sections fold");
@@ -244,7 +244,7 @@ test("tabs, folding sections that are remembered, and the works board with statu
   // the chart is also a table
   assert.ok(root.querySelector(".at-h-asTable table"));
   // Works tab: the board
-  [...root.querySelectorAll(".at-tab")][1].click();
+  [...root.querySelectorAll(".at-htab")][1].click();
   assert.equal(plugin.prefs.habitsTab, "works");
   const w = root.textContent;
   assert.match(w, /Status of your works/);

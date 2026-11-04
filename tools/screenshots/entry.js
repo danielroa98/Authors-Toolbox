@@ -41,7 +41,7 @@ function seedVault(app) {
   f["Writing/Stories/Salt.md"] = `---\ntype: story\ngenre: [mystery]\nanthology: "[[Coastal Tales]]"\norder: 3\n---\n# Salt\n\nEvery spring the salt flats gave something back. One year it was a bicycle; another, a wedding ring with two names engraved on it, neither of them local.\n\nThis year it was a door. Just a door, painted blue, standing upright in the white crust as if a house had been built around it and then forgotten.\n\nTomás walked around it twice before he dared to knock.\n\nSomeone knocked back.\n`;
   f["Writing/Coastal Tales.md"] = "---\ntype: anthology\nword_goal: 20000\n---\n# Coastal Tales\n";
   // where each work stands, plus an ideas note and a sequel
-  const status = { [P.story]: "editing", [P.script]: "editing", [P.poem]: "finished", [P.scansion]: "draft", "Writing/Stories/The Hollow Field.md": "finished", "Writing/Stories/Static.md": "draft",
+  const status = { [P.story]: "editing", [P.poem]: "finished", [P.scansion]: "draft", "Writing/Stories/The Hollow Field.md": "finished", "Writing/Stories/Static.md": "draft",
     "Writing/Stories/El último tranvía.md": "published", "Writing/Stories/Untitled draft.md": "idea", "Writing/Stories/Night Shift.md": "finished", "Writing/Stories/Salt.md": "draft", [P.cuento]: "published" };
   for (const [path, st] of Object.entries(status)) f[path] = f[path].replace(/^---\n/, `---\nstatus: ${st}\n`);
   f["Writing/Stories/The Hollow Field II.md"] = `---\ntype: story\ngenre: [horror]\nstatus: draft\nsequel_of: "[[The Hollow Field]]"\n---\n# The Hollow Field II\n\n` + "word ".repeat(900);

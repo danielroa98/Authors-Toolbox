@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.13.4 — 2026-11-04
+Fixes.
+- **Writing panel tabs and empty messages:** the new Writing habits styles in 1.13.3 reused the class names of the panel's tab bar and of its "nothing here" messages, which changed how they looked. The habits page now has its own.
+- The wavy underline for lines out of meter is written with separate properties, which older Obsidian versions support fully.
+
 ## 1.13.3 — 2026-11-02
 A friendlier Writing habits page, the status of each work, and ideas for what comes next.
 - **Tabs:** Overview, Works and Ideas. Sections fold and remember how you left them; the calendar and sprints start folded on a narrow pane.

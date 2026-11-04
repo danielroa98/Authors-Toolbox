@@ -132,12 +132,12 @@ export class HabitsView extends ItemView {
 
     // tabs
     const tab = this.tab();
-    const bar = el.createDiv({ cls: "at-tabs", attr: { role: "tablist" } });
+    const bar = el.createDiv({ cls: "at-htabs", attr: { role: "tablist" } });
     for (const [id, label] of this.tabs()) {
-      const b = bar.createEl("button", { cls: "at-tab" + (id === tab ? " is-active" : ""), text: label, attr: { role: "tab", "aria-selected": String(id === tab) } });
+      const b = bar.createEl("button", { cls: "at-htab" + (id === tab ? " is-active" : ""), text: label, attr: { role: "tab", "aria-selected": String(id === tab) } });
       b.onclick = () => { s.habitsTab = id; P.saveSettingsSoon(); this.render(); };
     }
-    const body = el.createDiv({ cls: "at-tabpanel", attr: { role: "tabpanel" } });
+    const body = el.createDiv({ cls: "at-htabpanel", attr: { role: "tabpanel" } });
     if (tab === "works") this.renderWorksTab(body, today);
     else if (tab === "ideas") this.renderIdeasTab(body);
     else this.renderOverview(body, today);
@@ -200,7 +200,7 @@ export class HabitsView extends ItemView {
     const anyRevised = t.revisedMonth > 0 || series(log, today, 90, false).some((d) => d.revised > 0);
     if (anyRevised) tile("Revised today", fmt(t.revisedToday), "smaller of words added and cut");
     if (!s.dailyGoal) {
-      const h = el.createDiv({ cls: "at-empty" });
+      const h = el.createDiv({ cls: "at-hempty" });
       h.createSpan({ text: "No daily goal yet. Set one in the plugin settings (Writing habits) to track streaks against it." });
     }
 
@@ -233,7 +233,7 @@ export class HabitsView extends ItemView {
     const L = this.genreLeaders(today, genreOf);
     const sec = this.section(el, "Most written genre", undefined, "lead");
     if (!L.recent && !L.all) {
-      const e = sec.createDiv({ cls: "at-empty", text: "No genre yet. Give your works a genre and this card shows where your words go." });
+      const e = sec.createDiv({ cls: "at-hempty", text: "No genre yet. Give your works a genre and this card shows where your words go." });
       const b = e.createEl("button", { cls: "at-ghost", text: "Open the works" });
       b.onclick = () => { this.plugin.prefs.habitsTab = "works"; this.plugin.saveSettingsSoon(); this.render(); };
       return;
@@ -302,7 +302,7 @@ export class HabitsView extends ItemView {
     const ready = works.filter((w) => (w.status === "finished" || w.status === "published") && !noteFor(w)).sort((a, b) => b.file.stat.mtime - a.file.stat.mtime);
     const r = this.section(el, "Ready for a next step", "Finished and published works with no ideas yet. A sequel, a prequel, a loose thread to pull…", "ready");
     if (!ready.length) {
-      r.createDiv({ cls: "at-empty", text: works.some((w) => w.status === "finished" || w.status === "published")
+      r.createDiv({ cls: "at-hempty", text: works.some((w) => w.status === "finished" || w.status === "published")
         ? "Every finished work has an ideas note. Well done."
         : "No finished work yet. Mark a work as finished (Works tab) and it shows up here." });
     }
@@ -316,7 +316,7 @@ export class HabitsView extends ItemView {
 
     // the ideas written so far
     const mine = this.section(el, "Your ideas", "One note per work, kept in the ideas folder. Open it to read, reorder or write more.", "mine");
-    if (!this.ideaNotes.length) mine.createDiv({ cls: "at-empty", text: "No ideas yet. Run “Add an idea for this work” on any note, or use the buttons above." });
+    if (!this.ideaNotes.length) mine.createDiv({ cls: "at-hempty", text: "No ideas yet. Run “Add an idea for this work” on any note, or use the buttons above." });
     for (const n of [...this.ideaNotes].sort((a, b) => b.file.stat.mtime - a.file.stat.mtime)) {
       const row = mine.createDiv({ cls: "at-item at-work" });
       const name = row.createSpan({ cls: "at-h-link at-work-name", text: n.target || n.file.basename });
@@ -330,7 +330,7 @@ export class HabitsView extends ItemView {
     const series = new Map<string, Work[]>();
     for (const w of works) if (w.sequelOf) series.set(w.sequelOf, [...(series.get(w.sequelOf) ?? []), w]);
     const sec = this.section(el, "Series", "Works with a sequel_of property, grouped under the work they continue.", "series");
-    if (!series.size) sec.createDiv({ cls: "at-empty", text: "No series yet. Add sequel_of: \"[[Original]]\" to the note of a continuation." });
+    if (!series.size) sec.createDiv({ cls: "at-hempty", text: "No series yet. Add sequel_of: \"[[Original]]\" to the note of a continuation." });
     for (const [origin, list] of series) {
       const o = works.find((w) => w.file.basename.toLowerCase() === origin.toLowerCase());
       const card = sec.createDiv({ cls: "at-h-project" });
@@ -370,7 +370,7 @@ export class HabitsView extends ItemView {
   private renderBoard(el: HTMLElement): void {
     const works = this.works ?? [];
     const sec = this.section(el, "Status of your works", "Set a status from any work below, or with the command “Set status of this note”.", "board");
-    if (!works.length) { sec.createDiv({ cls: "at-empty", text: "No works found in the writing folders yet. Set the folders in the plugin settings (Writing habits)." }); return; }
+    if (!works.length) { sec.createDiv({ cls: "at-hempty", text: "No works found in the writing folders yet. Set the folders in the plugin settings (Writing habits)." }); return; }
     const cols = sec.createDiv({ cls: "at-board" });
     for (const kind of KINDS) {
       const list = works.filter((w) => w.kind === kind);
@@ -445,7 +445,7 @@ export class HabitsView extends ItemView {
       }
     } else {
       const sec = this.section(el, "Goals", undefined, "goals");
-      sec.createDiv({ cls: "at-empty", text: "No weekly or monthly goal yet. Set one in the plugin settings (Writing habits)." });
+      sec.createDiv({ cls: "at-hempty", text: "No weekly or monthly goal yet. Set one in the plugin settings (Writing habits)." });
     }
   }
 
