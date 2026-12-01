@@ -127,8 +127,10 @@ function makeApp() {
     getActiveViewOfType: () => app.activeView || null,
     rightSplit: { collapse() { log.push("collapse"); } },
   };
+  app.events = {};
+  const listen = (ev, cb) => { (app.events[ev] = app.events[ev] || []).push(cb); return {}; };
   app.metadataCache = {
-    on() {},
+    on: listen,
     getFirstLinkpathDest: () => null,
     // a note stored in the mock vault answers with its own properties; otherwise the open note's
     getFileCache: (f) => (f && f.path && typeof app.files[f.path] === "string" && /\.md$/.test(f.path) ? { frontmatter: parseFM(app.files[f.path]) } : { frontmatter: app.activeView ? parseFM(app.activeView.editor.getValue()) : {} }),
@@ -145,7 +147,7 @@ function makeApp() {
   };
   const files = {};
   app.files = files;
-  app.vault = { on() {}, getFiles: () => [], getMarkdownFiles: () => Object.keys(files).filter((k) => /\.md$/.test(k) && typeof files[k] === "string").map((k) => file(k)), read: async (f) => files[f.path],
+  app.vault = { on: listen, getFiles: () => [], getMarkdownFiles: () => Object.keys(files).filter((k) => /\.md$/.test(k) && typeof files[k] === "string").map((k) => { const f = file(k); f.stat.size = files[k].length; return f; }), read: async (f) => files[f.path],
     getAbstractFileByPath: (p) => (p in files ? (/\.[a-z0-9]+$/i.test(p) ? file(p) : { path: p }) : (Object.keys(files).some((k) => k.startsWith(p + "/")) ? { path: p } : null)), process: async (f, fn) => { files[f.path] = fn(files[f.path]); },
     modify: async (f, t) => { files[f.path] = t; },
     createBinary: async (p, b) => { files[p] = new Uint8Array(b); return { path: p }; },

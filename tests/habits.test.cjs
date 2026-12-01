@@ -83,6 +83,26 @@ test("daily goal, streaks, sprints and the dashboard", async () => {
   assert.doesNotMatch(works, /At a glance/);
 });
 
+test("the works page re-counts only the notes that changed", async () => {
+  const { app, plugin } = await loadPlugin();
+  const files = ["S/A.md", "S/B.md"].map((p) => Object.assign(M.file(p), { stat: { mtime: 1, size: 10 } }));
+  plugin.writingFiles = () => files;
+  app.metadataCache.getFileCache = () => ({ frontmatter: { type: "story" } });
+  const body = { "S/A.md": 50, "S/B.md": 80 };
+  let reads = 0;
+  app.vault.cachedRead = async (f) => { reads++; return "palabra ".repeat(body[f.path]); };
+  const view = new T.HabitsView({ app }, plugin);
+  await view.onOpen();
+  assert.equal(reads, 2, "each note read once");
+  await view.loadWorks();
+  assert.equal(reads, 2, "nothing changed, so nothing is read again");
+  files[1].stat = { mtime: 2, size: 12 }; body["S/B.md"] = 90;
+  await view.loadWorks();
+  assert.equal(reads, 3, "only the note that changed");
+  assert.equal(view.works.find((w) => w.file.path === "S/B.md").words, 90);
+  assert.equal(view.works.find((w) => w.file.path === "S/A.md").words, 50);
+});
+
 /* ---------- 1.13.2: revised words, goals, heatmap ---------- */
 
 test("revised words, goals, streaks with revision days, and the heatmap steps", () => {

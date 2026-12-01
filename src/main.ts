@@ -75,6 +75,8 @@ export default class AuthorsToolbox extends Plugin {
   refreshSoon!: Debouncer<[], void>;
   selectionSoon!: Debouncer<[], void>;
   revision!: Revision;
+  /** Word counts of the works on the Writing habits page, kept until a note changes. */
+  workCache = new Map<string, { stamp: string; n: number; detail: string }>();
   submissions!: Submissions;
 
   override async onload(): Promise<void> {

@@ -168,13 +168,16 @@ test("calendar file", () => {
 
 /* ---------- inside the plugin ---------- */
 
-const CONTEST = "---\ntype: contest\ndeadline: 2026-12-01\nword_max: 5000\nanonymous: true\nlanguages: es\n---\n## Rules\n";
+// a deadline a month from now, so the tests do not depend on the day they run
+const inAMonth = (() => { const d = new Date(Date.now() + 30 * 86400000); const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; })();
+const CONTEST = `---\ntype: contest\ndeadline: ${inAMonth}\nword_max: 5000\nanonymous: true\nlanguages: es\n---\n## Rules\n`;
 const STORY = "---\ntype: story\nauthor: Autora de Prueba\nstatus: final\n---\n# El faro\n\nUn cuento corto sobre el mar.\n\nLa luz giraba sin descanso sobre las rocas.\n";
 
 async function setup() {
   const { app, plugin } = await loadPlugin();
   app.files["Contests/Prize.md"] = CONTEST;
   app.files["Contests/Bare.md"] = "---\ntype: contest\n---\n";
+  plugin.submissions.invalidate(); // Obsidian does this itself when a note changes
   app.files["Notes/Not a contest.md"] = "---\ntype: story\n---\n";
   app.files["Stories/El faro.md"] = STORY;
   return { app, plugin };
@@ -214,7 +217,7 @@ test("submissions are kept per story, survive a rename and a renamed contest", a
   assert.equal((await st.list("Stories/El faro azul.md")).length, 2);
   assert.equal((await st.list("Stories/El faro.md")).length, 0);
   // the contest note is renamed
-  app.files["Contests/Grand Prize.md"] = CONTEST; delete app.files["Contests/Prize.md"];
+  app.files["Contests/Grand Prize.md"] = CONTEST; delete app.files["Contests/Prize.md"]; plugin.submissions.invalidate();
   await plugin.submissions.rename("Contests/Prize.md", "Contests/Grand Prize.md");
   const after = (await st.list("Stories/El faro azul.md")).find((x) => x.id === a.id);
   assert.deepEqual([after.venuePath, after.venue], ["Contests/Grand Prize.md", "Grand Prize"]);
@@ -242,7 +245,7 @@ test("the status bar and the opening notice", async () => {
   // a deadline in a week
   const d = new Date(Date.now() + 5 * 86400000); const p = (n) => String(n).padStart(2, "0");
   app.files["Contests/Soon.md"] = `---\ntype: contest\ndeadline: ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}\n---\n`;
-  sb.updateStatus();
+  sb.invalidate(); sb.updateStatus();
   assert.equal(sb.nextEl.textContent, "Next: Soon, in 5 days");
   M.log.length = 0;
   plugin.prefs.noticeDay = "";
@@ -297,7 +300,7 @@ test("export for a contest checks, applies the layout, exports, keeps a draft an
 
 test("export for a contest asks before exporting when a check fails", async () => {
   const { app, plugin } = await setup();
-  app.files["Contests/Tiny.md"] = "---\ntype: contest\nword_max: 5\n---\n";
+  app.files["Contests/Tiny.md"] = "---\ntype: contest\nword_max: 5\n---\n"; plugin.submissions.invalidate();
   plugin.prefs.exportFormats = "txt";
   const file = M.file("Stories/El faro.md");
   await openNote(app, plugin, file.path, STORY);
@@ -333,4 +336,34 @@ test("the Submissions page draws on a phone-sized pane", async () => {
   const text = view.contentEl.textContent;
   for (const w of ["Submissions", "Upcoming", "Pipeline", "El faro → Prize", "Out now"]) assert.match(text, new RegExp(w));
   M.setPlatform("desktop");
+});
+
+test("the contest list is scanned once, until a contest note changes", async () => {
+  const { app, plugin } = await setup();
+  const sb = plugin.submissions;
+  const fire = (ev, ...args) => (app.events[ev] || []).forEach((f) => f(...args));
+  let scans = 0;
+  const scan = app.vault.getMarkdownFiles;
+  app.vault.getMarkdownFiles = () => { scans++; return scan(); };
+  sb.contests(); sb.contests(); sb.updateStatus();
+  assert.equal(scans, 1, "one scan serves every lookup");
+
+  app.files["Stories/x.md"] = "---\ntype: story\n---\n";
+  fire("changed", M.file("Stories/x.md"), "", { frontmatter: { type: "story" } });
+  sb.contests();
+  assert.equal(scans, 1, "an ordinary note changing does not rescan");
+
+  app.files["Contests/New.md"] = "---\ntype: contest\ndeadline: 2099-01-01\n---\n";
+  fire("changed", M.file("Contests/New.md"), "", { frontmatter: { type: "contest", deadline: "2099-01-01" } });
+  assert.ok(sb.contests().some((c) => c.name === "New"), "a new contest note is found");
+  assert.equal(scans, 2);
+
+  app.files["Contests/New.md"] = "---\ntype: note\n---\n";
+  fire("changed", M.file("Contests/New.md"), "", { frontmatter: { type: "note" } });
+  assert.ok(!sb.contests().some((c) => c.name === "New"), "a note that stops being a contest leaves the list");
+
+  delete app.files["Contests/Prize.md"];
+  fire("deleted", M.file("Contests/Prize.md"));
+  assert.ok(!sb.contests().some((c) => c.name === "Prize"), "a deleted contest leaves the list");
+  assert.equal(sb.nextEl.textContent === "" || !/Prize/.test(sb.nextEl.textContent), true, "and the status bar follows");
 });

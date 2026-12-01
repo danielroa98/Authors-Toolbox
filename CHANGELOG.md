@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.13.5 — 2026-12-01
+Faster on large vaults, and a test fix.
+- **Writing habits:** the page counts words (and analyses scripts) only for notes that changed since the last time, so opening and refreshing it is quick even with a large library.
+- **Contests:** the list of contest notes is scanned once and kept until a contest note is added, edited, renamed or deleted, instead of on every lookup. The "next deadline" in the status bar now follows edits to a contest's deadline.
+- The contest tests no longer depend on the day they run (one failed on the day of its fixed test deadline).
+
 ## 1.13.4 — 2026-11-04
 Fixes.
 - **Writing panel tabs and empty messages:** the new Writing habits styles in 1.13.3 reused the class names of the panel's tab bar and of its "nothing here" messages, which changed how they looked. The habits page now has its own.

@@ -75,12 +75,20 @@ export class HabitsView extends ItemView {
       for (const f of this.plugin.writingFiles()) {
         const fm = (this.app.metadataCache.getFileCache(f)?.frontmatter ?? {}) as Record<string, unknown>;
         if (typeof fm.type === "string" && ["hub", "anthology", "ideas"].includes(fm.type)) continue;
-        const text = await this.app.vault.cachedRead(f);
-        const n = proseMap(text).paras.reduce((t, p) => t + (p.kind === "heading" ? 0 : words(p.plain).length), 0);
         const form = formOf(fm), kind = kindOf(form), status = statusOf(fm);
-        let detail = `${fmt(n)} words`;
-        if (kind === "poems") detail = `${fmt(poemLines(text).length)} lines`;
-        else if (kind === "screenplays") { const a = analyzeScript(text, "en"); const pg = Math.max(1, Math.round(a.pages)); detail = `~${pg} ${pg === 1 ? "page" : "pages"} · ${a.scenes.length} ${a.scenes.length === 1 ? "scene" : "scenes"}`; }
+        // counting words (and analysing a script) is the slow part: redo it only for a note that changed
+        const stamp = `${f.stat.mtime}:${f.stat.size}:${form}`;
+        let counted = this.plugin.workCache.get(f.path);
+        if (!counted || counted.stamp !== stamp) {
+          const text = await this.app.vault.cachedRead(f);
+          const words0 = proseMap(text).paras.reduce((t, p) => t + (p.kind === "heading" ? 0 : words(p.plain).length), 0);
+          let detail = `${fmt(words0)} words`;
+          if (kind === "poems") detail = `${fmt(poemLines(text).length)} lines`;
+          else if (kind === "screenplays") { const a = analyzeScript(text, "en"); const pg = Math.max(1, Math.round(a.pages)); detail = `~${pg} ${pg === 1 ? "page" : "pages"} · ${a.scenes.length} ${a.scenes.length === 1 ? "scene" : "scenes"}`; }
+          counted = { stamp, n: words0, detail };
+          this.plugin.workCache.set(f.path, counted);
+        }
+        const { n, detail } = counted;
         const subs = sent.get(f.path) ?? [];
         const sug = status ? null : suggestStatus(subs);
         const why = subs.find((x) => x.status === "accepted")?.venue ?? subs.find((x) => x.status !== "planned")?.venue ?? "";

@@ -1,4 +1,4 @@
-import { Notice, TFile, normalizePath } from "obsidian";
+import { Notice, TFile, debounce, normalizePath } from "obsidian";
 import { todayKey, fmText } from "../view/helpers";
 import { ConfirmModal } from "../revision/modals";
 import { ContestPicker, ImportCsvModal, NewContestModal, SubmissionModal } from "./modals";
@@ -43,12 +43,29 @@ export class Submissions {
   /** Contest notes anywhere in the vault, with yearly dates rolled forward, soonest deadline first. */
   contests(): Contest[] {
     const today = this.today();
+    if (this.contestCache && this.contestCache.today === today) return [...this.contestCache.list];
     const out: Contest[] = [];
     for (const f of this.app.vault.getMarkdownFiles()) {
       const fm = (this.app.metadataCache.getFileCache(f)?.frontmatter ?? {}) as Record<string, unknown>;
       if (Submissions.isContest(fm)) out.push(rollContest(parseContest(f.path, f.basename, fm), today));
     }
-    return out.sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999") || a.name.localeCompare(b.name));
+    out.sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999") || a.name.localeCompare(b.name));
+    this.contestCache = { today, list: out };
+    return [...out];
+  }
+
+  /** The scanned list of contest notes, kept until a contest note changes (or the day does). */
+  private contestCache: { today: string; list: Contest[] } | null = null;
+
+  /** Forget the scanned list: a contest note was added, edited, renamed or deleted. */
+  invalidate(): void { this.contestCache = null; }
+
+  /** A note changed: if it is (or was) a contest, rescan and refresh the status bar. */
+  private noteChanged(file: { path: string }, fm?: Record<string, unknown> | null): void {
+    const was = this.contestCache?.list.some((c) => c.path === file.path) ?? false;
+    if (!was && !Submissions.isContest(fm ?? {})) return;
+    this.invalidate();
+    this.statusSoon();
   }
 
   contestAt(path: string | undefined): Contest | undefined { return path ? this.contests().find((c) => c.path === path) : undefined; }
@@ -66,8 +83,14 @@ export class Submissions {
     this.nextEl.addClass("at-next-deadline", "mod-clickable");
     this.nextEl.onclick = () => { void this.openView(); };
     this.updateStatus();
-    window.setTimeout(() => { this.updateStatus(); this.startupNotice(); }, 2500); // the metadata cache needs a moment at start
+    window.setTimeout(() => { this.invalidate(); this.updateStatus(); this.startupNotice(); }, 2500); // the metadata cache needs a moment at start
+    const p = this.plugin;
+    p.registerEvent(this.app.metadataCache.on("changed", (file, _data, cache) => { this.noteChanged(file, cache.frontmatter); }));
+    p.registerEvent(this.app.metadataCache.on("deleted", (file) => { this.noteChanged(file); }));
+    p.registerEvent(this.app.vault.on("rename", (file) => { this.noteChanged(file); }));
   }
+
+  private statusSoon = debounce(() => { this.updateStatus(); this.views().forEach((v) => v.render()); }, 500, true);
 
   updateStatus(): void {
     const el = this.nextEl;
@@ -110,6 +133,7 @@ export class Submissions {
     const path = normalizePath(`${folder}/${contestFileName(String(props.name))}.md`);
     if (this.app.vault.getAbstractFileByPath(path)) { new Notice(`A note called “${String(props.name)}” already exists.`); return null; }
     const f = await this.app.vault.create(path, contestNote(props, blank));
+    this.invalidate();
     this.updateStatus();
     this.views().forEach((v) => v.render());
     return f;
@@ -129,6 +153,7 @@ export class Submissions {
       await this.app.vault.create(path, contestNote(props));
       created++;
     }
+    this.invalidate();
     new Notice(`${created} contest ${created === 1 ? "note" : "notes"} created${skipped ? `, ${skipped} skipped because a note with that name exists` : ""}.`);
     this.updateStatus();
     this.views().forEach((v) => v.render());
